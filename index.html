@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cửa tự động và đèn IoT</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Cửa tự động và đèn IoT</h1>
+  <nav aria-label="Các phần">
+    <a id="nav-phan-tich" href="#phan-tich">Phân tích</a>
+    <a id="nav-mo-hinh" href="#mo-hinh">Mô hình hệ thống</a>
+    <a id="nav-quy-trinh" href="#quy-trinh/9">Quy trình</a>
+    <a id="nav-mo-phong" href="#nv9">Mô phỏng</a>
+  </nav>
+</header>
+
+<main>
+<section id="tab-phan-tich" class="page" hidden></section>
+<section id="tab-mo-hinh" class="page" hidden></section>
+
+<section id="tab-quy-trinh" class="page" hidden>
+  <label class="field pick"><span>Nghiệp vụ</span> <select id="flownv"></select></label>
+  <dl class="flowmeta" id="flowmeta"></dl>
+  <div class="chips" id="flowchips" role="group" aria-label="Luồng xử lý"></div>
+  <p class="lead">Đọc từ trên xuống, mỗi cột là một khối của hệ thống. Di chuột (hoặc chạm) vào một bước để xem chi tiết, bấm vào để mở đúng bước đó trong mô phỏng.</p>
+  <div class="panel flowbox" tabindex="0" aria-label="Sơ đồ quy trình, có thể cuộn ngang"><div class="flowgrid" id="flowgrid"></div></div>
+  <ul class="keys" id="flowkeys" aria-label="Giao thức"></ul>
+  <div id="flownote"></div>
+</section>
+
+<section id="tab-mo-phong" hidden>
+<div class="bar">
+  <label class="field pick"><span>Nghiệp vụ</span> <select id="nv"></select></label>
+  <span id="inputs"></span>
+  <label class="field">Tình huống <select id="scenario"></select></label>
+  <a id="toflow" href="#quy-trinh/9">Xem quy trình</a>
+</div>
+
+<div class="sim">
+  <div class="col">
+    <section class="panel diagram" id="diagram" aria-label="Sơ đồ hệ thống" tabindex="0"></section>
+
+    <section class="panel controls" aria-label="Điều khiển mô phỏng">
+      <button class="btn" id="reset" type="button">Về đầu</button>
+      <button class="btn" id="prev" type="button">Lùi</button>
+      <button class="btn primary" id="play" type="button">Chạy</button>
+      <button class="btn" id="next" type="button">Tiến</button>
+      <label class="field">Tốc độ
+        <select id="speed"><option value="7000">Chậm</option><option value="4500" selected>Vừa</option><option value="2200">Nhanh</option></select>
+      </label>
+      <ol class="timeline" id="timeline" aria-label="Các bước"></ol>
+    </section>
+    <section class="panel explain" id="explain" aria-live="polite"></section>
+    <section class="panel" id="truthbox"><h2 class="cap" id="truthcap"></h2><dl class="truth" id="truth"></dl></section>
+  </div>
+
+  <div class="col">
+    <section class="panel" aria-label="Trích đoạn mã nguồn">
+      <div class="codehead"><strong id="fn"></strong><span id="file"></span></div>
+      <p class="caller" id="caller"></p>
+      <pre id="code" tabindex="0"></pre>
+    </section>
+    <section class="panel" id="extrabox" hidden><h2 class="cap" id="extracap"></h2><div id="extra"></div></section>
+    <section class="panel"><h2 class="cap">Dữ liệu qua bước này</h2><div class="flow" id="flow"></div></section>
+    <section class="panel"><h2 class="cap">Biến và trạng thái</h2><table class="vars"><tbody id="vars"></tbody></table></section>
+  </div>
+</div>
+<p class="hint">Dùng <kbd>←</kbd> lùi, <kbd>→</kbd> tiến, <kbd>Space</kbd> chạy hoặc tạm dừng. Khối mờ là khối không tham gia. Mô phỏng ngoại tuyến dùng trích đoạn mã nguồn. Các bước không gửi lệnh tới thiết bị thật.</p>
+</section>
+</main>
+<div id="pop" role="tooltip" hidden></div>
+
+<script src="kich-ban/nguon.js"></script>
+<script src="assets/engine.js"></script>
+<script src="kich-ban/dung-chung.js"></script>
+<script src="kich-ban/thiet-lap.js"></script>
+<script src="kich-ban/van-hanh.js"></script>
+<script src="kich-ban/dieu-khien.js"></script>
+<script src="kich-ban/su-co.js"></script>
+<script src="kich-ban/phan-tich.js"></script>
+<script src="assets/so-do.js"></script>
+<script src="assets/ban-ghi.js"></script>
+<script src="assets/app.js"></script>
+<script>startApp();</script>
+</body>
+</html>
