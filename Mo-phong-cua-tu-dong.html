@@ -1505,33 +1505,33 @@ const CODE = {
     "BTL_Esp32.ino",
     "void setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(RESET_BTN_PIN, INPUT_PULLUP);\n\n#if USE_INSECURE_TLS\n  espClient.setInsecure();\n  Serial.println(\"[TLS] CANH BAO: Dang chay che do bo qua kiem tra CA (USE_INSECURE_TLS=1)\");\n#else\n  espClient.setCACert(EMQX_ROOT_CA);\n  Serial.println(\"[TLS] Da nap chung chi CA (DigiCert Global Root G2)\");\n#endif\n\n  mqttClient.setServer(MQTT_SERVER, MQTT_PORT);\n  mqttClient.setKeepAlive(15);    // Broker báo offline sau ~22.5s (15 x 1.5)\n  mqttClient.setBufferSize(512);  // Đủ chứa bản tin JSON\n  mqttClient.setSocketTimeout(10); // Thoáng hơn cho bắt tay TLS qua Internet\n  mqttClient.setCallback(mqttCallback);\n\n  loadWifiFromNVS();",
     "setup()",
-    594,
-    596,
-    597
+    584,
+    586,
+    587
   ],
   "tls": [
     "BTL_Esp32.ino",
     "#if USE_INSECURE_TLS\n  espClient.setInsecure();\n  Serial.println(\"[TLS] CANH BAO: Dang chay che do bo qua kiem tra CA (USE_INSECURE_TLS=1)\");\n#else\n  espClient.setCACert(EMQX_ROOT_CA);\n  Serial.println(\"[TLS] Da nap chung chi CA (DigiCert Global Root G2)\");\n#endif\n\n  mqttClient.setServer(MQTT_SERVER, MQTT_PORT);\n  mqttClient.setKeepAlive(15);    // Broker báo offline sau ~22.5s (15 x 1.5)\n  mqttClient.setBufferSize(512);  // Đủ chứa bản tin JSON\n  mqttClient.setSocketTimeout(10); // Thoáng hơn cho bắt tay TLS qua Internet\n  mqttClient.setCallback(mqttCallback);\n\n  loadWifiFromNVS();",
     "setup()",
-    599,
-    603,
-    608
+    589,
+    593,
+    598
   ],
   "clock": [
     "BTL_Esp32.ino",
     "void ensureOtaAndNtpStarted() {\n  if (WiFi.status() != WL_CONNECTED) return;\n\n  if (!otaStarted) {\n    ArduinoOTA.setHostname(\"ESP32-CuaTuDong\");\n    ArduinoOTA.begin();\n    otaStarted = true;\n    Serial.printf(\"[OTA] San sang tai IP: %s\\n\", WiFi.localIP().toString().c_str());\n  }\n\n  if (!ntpStarted) {\n    configTime(0, 0, \"pool.ntp.org\", \"time.nist.gov\");\n    ntpStarted = true;\n    Serial.println(\"[NTP] Dang dong bo thoi gian UTC cho TLS...\");\n  }\n}",
     "ensureOtaAndNtpStarted()",
+    567,
     577,
-    587,
-    590
+    580
   ],
   "mqtt": [
     "BTL_Esp32.ino",
     "  bool ok;\n  if (strlen(MQTT_USER) > 0) {\n    ok = mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASS,\n                            TOPIC_STATUS, 1, true, \"offline\");\n  } else {\n    ok = mqttClient.connect(clientId.c_str(),\n                            TOPIC_STATUS, 1, true, \"offline\");\n  }\n\n  if (ok) {\n    Serial.println(\"Thanh cong!\");\n    mqttClient.publish(TOPIC_STATUS, \"online\", true);\n    mqttClient.subscribe(TOPIC_LED_SET);\n    mqttClient.subscribe(TOPIC_DOOR_SET);\n    mqttClient.subscribe(TOPIC_WIFI_SET);\n    mqttClient.subscribe(TOPIC_CFG_MOTOR);\n    mqttClient.subscribe(TOPIC_CFG_LIGHT);\n    mqttClient.subscribe(TOPIC_CFG_SENSOR);\n    publishWifiInfo();\n\n    // Đồng bộ lại trạng thái thực từ Arduino ngay sau khi boot / reconnect\n    guiChuoiI2C(\"Q\");",
     "tryConnectMqtt()",
-    541,
-    550,
-    559
+    531,
+    540,
+    549
   ],
   "subscribe": [
     "server.js",
@@ -1553,9 +1553,9 @@ const CODE = {
     "BTL_Esp32.ino",
     "  if (ok) {\n    Serial.println(\"Thanh cong!\");\n    mqttClient.publish(TOPIC_STATUS, \"online\", true);\n    mqttClient.subscribe(TOPIC_LED_SET);\n    mqttClient.subscribe(TOPIC_DOOR_SET);\n    mqttClient.subscribe(TOPIC_WIFI_SET);\n    mqttClient.subscribe(TOPIC_CFG_MOTOR);\n    mqttClient.subscribe(TOPIC_CFG_LIGHT);\n    mqttClient.subscribe(TOPIC_CFG_SENSOR);\n    publishWifiInfo();\n\n    // Đồng bộ lại trạng thái thực từ Arduino ngay sau khi boot / reconnect\n    guiChuoiI2C(\"Q\");\n\n    if (hasPendingWifiResult) {\n      mqttClient.publish(TOPIC_WIFI_RESULT, pendingWifiResult.c_str(), false);\n      Serial.printf(\"[MQTT -> WIFI RESULT] %s\\n\", pendingWifiResult.c_str());\n      hasPendingWifiResult = false;\n      pendingWifiResult = \"\";\n    }",
     "tryConnectMqtt()",
-    550,
-    561,
-    562
+    540,
+    551,
+    552
   ],
   "sync": [
     "BTL_Arduino.ino",
@@ -1569,41 +1569,41 @@ const CODE = {
     "BTL_Esp32.ino",
     "  // 3. Phản hồi LED / Sync / Nút vật lý: \"A,<cmdId>,<ledState>[,<doorState>]\"\n  if (line.startsWith(\"A,\")) {\n    int i1 = line.indexOf(',', 2);\n    if (i1 <= 2) return;\n    String cmdId = line.substring(2, i1);\n    int i2 = line.indexOf(',', i1 + 1);\n    if (!validBit(line[i1 + 1])) return;\n    if (i2 > i1) {\n      if (i2 != i1 + 2 || line.length() != i2 + 2 || !validBit(line[i2 + 1])) return;\n      int ledSt  = line.substring(i1 + 1, i2).toInt();\n      int doorSt = line.substring(i2 + 1).toInt();\n      lastLed  = ledSt;\n      lastDoor = doorSt;\n      publishLedState(cmdId, ledSt);\n      publishDoorState(cmdId, doorSt);\n    } else {\n      if (line.length() != i1 + 2) return;\n      int ledSt = line.substring(i1 + 1).toInt();\n      lastLed = ledSt;\n      publishLedState(cmdId, ledSt);\n    }\n  }",
     "docI2CTuArduino()",
-    359,
-    366,
-    373
+    349,
+    356,
+    363
   ],
   "boot": [
     "BTL_Esp32.ino",
     "  loadWifiFromNVS();\n  if (savedSsid.length() == 0) {\n    Serial.println(\"[BOOT] Chua co Wi-Fi da luu -> Mo AP cau hinh ngay!\");\n    startApPortal();\n  } else {\n    Serial.printf(\"[BOOT] Dang ket noi Wi-Fi da luu: %s\\n\", savedSsid.c_str());\n    WiFi.persistent(false);\n    WiFi.setAutoReconnect(false);\n    WiFi.mode(WIFI_STA);\n    WiFi.begin(savedSsid.c_str(), savedPass.c_str());\n    wifiLostSince = millis();\n    lastWifiRetry = millis();\n    netState = NET_NORMAL;\n  }\n}",
     "setup()",
-    613,
-    614,
-    616
+    603,
+    604,
+    606
   ],
   "portal": [
     "BTL_Esp32.ino",
     "void startApPortal() {\n  Serial.printf(\"[AP] Mo diem phat Wi-Fi: %s (192.168.4.1)\\n\", AP_NAME);\n  disconnectMqtt();\n  WiFi.disconnect(false);\n  WiFi.persistent(true);\n  wm.setConfigPortalBlocking(false);\n  // loop() quản lý thời hạn. Không tự đóng AP khi chưa có SSID dự phòng.\n  wm.setConfigPortalTimeout(0);\n  wm.setConnectTimeout(15);\n  wm.setBreakAfterConfig(false);\n  wm.startConfigPortal(AP_NAME);\n  apStartTime = millis();\n  netState = NET_AP_PORTAL;\n}",
     "startApPortal()",
-    384,
-    389,
-    394
+    374,
+    379,
+    384
   ],
   "portalSave": [
     "BTL_Esp32.ino",
     "    case NET_AP_PORTAL: {\n      wm.process();\n      if (WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0)) {\n        String newSsid = WiFi.SSID();\n        String newPass = WiFi.psk();\n        if (newSsid.length() > 0) {\n          savedSsid = newSsid;\n          savedPass = newPass;\n          saveWifiToNVS(savedSsid, savedPass);\n          Serial.printf(\"[AP] Da luu Wi-Fi moi: %s | IP: %s\\n\",\n                        savedSsid.c_str(), WiFi.localIP().toString().c_str());\n        }\n        stopApAndReturnSta(false);\n        wifiLostSince = 0;\n      } else if (savedSsid.length() > 0 && now - apStartTime >= AP_PORTAL_TIMEOUT_MS) {\n        Serial.println(\"[AP] Het 5 phut cho cau hinh -> Thu lai mang cu!\");\n        stopApAndReturnSta(true);\n      } else if (!wm.getConfigPortalActive()) {\n        // Người dùng thoát cổng khi chưa kết nối được.\n        startApPortal();\n      }\n      break;",
     "loop() · NET_AP_PORTAL",
-    650,
-    652,
-    662
+    640,
+    642,
+    652
   ],
   "portalEnd": [
     "BTL_Esp32.ino",
     "    case NET_AP_PORTAL: {\n      wm.process();\n      if (WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0)) {\n        String newSsid = WiFi.SSID();\n        String newPass = WiFi.psk();\n        if (newSsid.length() > 0) {\n          savedSsid = newSsid;\n          savedPass = newPass;\n          saveWifiToNVS(savedSsid, savedPass);\n          Serial.printf(\"[AP] Da luu Wi-Fi moi: %s | IP: %s\\n\",\n                        savedSsid.c_str(), WiFi.localIP().toString().c_str());\n        }\n        stopApAndReturnSta(false);\n        wifiLostSince = 0;\n      } else if (savedSsid.length() > 0 && now - apStartTime >= AP_PORTAL_TIMEOUT_MS) {\n        Serial.println(\"[AP] Het 5 phut cho cau hinh -> Thu lai mang cu!\");\n        stopApAndReturnSta(true);\n      } else if (!wm.getConfigPortalActive()) {\n        // Người dùng thoát cổng khi chưa kết nối được.\n        startApPortal();\n      }\n      break;\n    }",
     "loop() · NET_AP_PORTAL",
-    650,
-    664,
-    669
+    640,
+    654,
+    659
   ],
   "resetWeb": [
     "server.js",
@@ -1617,25 +1617,25 @@ const CODE = {
     "BTL_Esp32.ino",
     "  } else if (t == TOPIC_WIFI_SET) {\n    if (msg == \"RESET\") {\n      mqttClient.publish(TOPIC_WIFI_RESULT, \"{\\\"cmdId\\\":\\\"reset\\\",\\\"ok\\\":true}\", false);\n      delay(150);\n      clearWifiAndRestart();\n    } else if (msg.startsWith(\"{\")) {\n      String cmdId = extractJsonValue(msg, \"cmdId\");\n      if (cmdId.length() == 0) cmdId = \"w1\";\n      String newSsid = extractJsonValue(msg, \"ssid\");\n      String newPass = extractJsonValue(msg, \"pass\");\n      startRemoteWifiSwitch(cmdId, newSsid, newPass);\n    }",
     "mqttCallback()",
-    506,
-    507,
-    510
+    496,
+    497,
+    500
   ],
   "resetBtn": [
     "BTL_Esp32.ino",
     "  // 1. Nút BOOT (GPIO 0) giữ > 3 giây -> xóa Wi-Fi, mở AP\n  if (digitalRead(RESET_BTN_PIN) == LOW) {\n    if (btnPressTime == 0) btnPressTime = now;\n    if (now - btnPressTime > 3000UL) {\n      clearWifiAndRestart();\n    }\n  } else {\n    btnPressTime = 0;\n  }",
     "loop()",
-    632,
-    633,
-    636
+    622,
+    623,
+    626
   ],
   "clear": [
     "BTL_Esp32.ino",
     "// Ngắt chủ động không kích hoạt LWT. Báo offline trước khi rời mạng.\nvoid disconnectMqtt() {\n  if (!mqttClient.connected()) return;\n  mqttClient.publish(TOPIC_STATUS, \"offline\", true);\n  mqttClient.disconnect();\n}\n\nvoid clearWifiAndRestart() {\n  disconnectMqtt();\n  Serial.println(\"Xoa cau hinh Wi-Fi va khoi dong lai vao che do AP...\");\n  prefs.begin(\"wifi_cfg\", false);\n  prefs.clear();\n  prefs.end();\n  wm.resetSettings();\n  delay(300);\n  ESP.restart();\n}",
     "clearWifiAndRestart()",
+    195,
     205,
-    215,
-    220
+    210
   ],
   "wifiForm": [
     "config.html",
@@ -1665,65 +1665,65 @@ const CODE = {
     "BTL_Esp32.ino",
     "  } else if (t == TOPIC_WIFI_SET) {\n    if (msg == \"RESET\") {\n      mqttClient.publish(TOPIC_WIFI_RESULT, \"{\\\"cmdId\\\":\\\"reset\\\",\\\"ok\\\":true}\", false);\n      delay(150);\n      clearWifiAndRestart();\n    } else if (msg.startsWith(\"{\")) {\n      String cmdId = extractJsonValue(msg, \"cmdId\");\n      if (cmdId.length() == 0) cmdId = \"w1\";\n      String newSsid = extractJsonValue(msg, \"ssid\");\n      String newPass = extractJsonValue(msg, \"pass\");\n      startRemoteWifiSwitch(cmdId, newSsid, newPass);\n    }",
     "mqttCallback()",
-    506,
-    511,
-    516
+    496,
+    501,
+    506
   ],
   "switch": [
     "BTL_Esp32.ino",
     "  backupSsid = savedSsid;\n  backupPass = savedPass;\n  targetSsid = newSsid;\n  targetPass = newPass;\n  switchCmdId = cmdId;\n  hasPendingWifiResult = false;\n\n  disconnectMqtt();\n  delay(100);\n  WiFi.persistent(false);\n  WiFi.disconnect(false);\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(targetSsid.c_str(), targetPass.c_str());\n\n  switchPhase = 0;\n  switchPhaseStart = millis();\n  netState = NET_SWITCHING_WIFI;\n}",
     "startRemoteWifiSwitch()",
-    453,
-    453,
-    457
+    443,
+    443,
+    447
   ],
   "phase1": [
     "BTL_Esp32.ino",
     "    case NET_SWITCHING_WIFI: {\n      if (switchPhase == 0) {\n        if (WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0)) {\n          Serial.printf(\"[WIFI] Da vao mang moi '%s', IP: %s -> Kiem chung MQTT TLS...\\n\",\n                        targetSsid.c_str(), WiFi.localIP().toString().c_str());\n          ensureOtaAndNtpStarted();\n          switchPhase = 1;\n          switchPhaseStart = now;\n          lastMqttAttempt = 0;\n        } else if (now - switchPhaseStart >= SWITCH_WIFI_PHASE_MS) {\n          startRollbackWifi(\"Khong ket noi duoc WiFi moi\");\n        }\n      } else {",
     "loop() · NET_SWITCHING_WIFI",
-    674,
-    676,
-    682
+    664,
+    666,
+    672
   ],
   "phaseFail": [
     "BTL_Esp32.ino",
     "    case NET_SWITCHING_WIFI: {\n      if (switchPhase == 0) {\n        if (WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0)) {\n          Serial.printf(\"[WIFI] Da vao mang moi '%s', IP: %s -> Kiem chung MQTT TLS...\\n\",\n                        targetSsid.c_str(), WiFi.localIP().toString().c_str());\n          ensureOtaAndNtpStarted();\n          switchPhase = 1;\n          switchPhaseStart = now;\n          lastMqttAttempt = 0;\n        } else if (now - switchPhaseStart >= SWITCH_WIFI_PHASE_MS) {\n          startRollbackWifi(\"Khong ket noi duoc WiFi moi\");\n        }\n      } else {",
     "loop() · NET_SWITCHING_WIFI",
-    674,
-    683,
-    684
+    664,
+    673,
+    674
   ],
   "phase2": [
     "BTL_Esp32.ino",
     "        if (isTimeReady() && (now - lastMqttAttempt >= 3000UL)) {\n          lastMqttAttempt = now;\n          if (tryConnectMqtt()) {\n            savedSsid = targetSsid;\n            savedPass = targetPass;\n            saveWifiToNVS(savedSsid, savedPass);\n\n            String okMsg = \"{\\\"cmdId\\\":\\\"\" + jsonEscape(switchCmdId) +\n                           \"\\\",\\\"ok\\\":true,\\\"ssid\\\":\\\"\" + jsonEscape(savedSsid) +\n                           \"\\\",\\\"ip\\\":\\\"\" + WiFi.localIP().toString() + \"\\\"}\";\n            mqttClient.publish(TOPIC_WIFI_RESULT, okMsg.c_str(), false);\n            Serial.printf(\"[MQTT -> WIFI RESULT] %s\\n\", okMsg.c_str());\n\n            wifiLostSince = 0;\n            netState = NET_NORMAL;\n          }\n        }\n        if (netState == NET_SWITCHING_WIFI && (now - switchPhaseStart >= SWITCH_MQTT_PHASE_MS)) {\n          startRollbackWifi(\"Mang moi khong ket noi duoc MQTT Broker\");\n        }\n      }",
     "loop() · NET_SWITCHING_WIFI",
-    687,
-    689,
-    697
+    677,
+    679,
+    687
   ],
   "phase2Fail": [
     "BTL_Esp32.ino",
     "        if (isTimeReady() && (now - lastMqttAttempt >= 3000UL)) {\n          lastMqttAttempt = now;\n          if (tryConnectMqtt()) {\n            savedSsid = targetSsid;\n            savedPass = targetPass;\n            saveWifiToNVS(savedSsid, savedPass);\n\n            String okMsg = \"{\\\"cmdId\\\":\\\"\" + jsonEscape(switchCmdId) +\n                           \"\\\",\\\"ok\\\":true,\\\"ssid\\\":\\\"\" + jsonEscape(savedSsid) +\n                           \"\\\",\\\"ip\\\":\\\"\" + WiFi.localIP().toString() + \"\\\"}\";\n            mqttClient.publish(TOPIC_WIFI_RESULT, okMsg.c_str(), false);\n            Serial.printf(\"[MQTT -> WIFI RESULT] %s\\n\", okMsg.c_str());\n\n            wifiLostSince = 0;\n            netState = NET_NORMAL;\n          }\n        }\n        if (netState == NET_SWITCHING_WIFI && (now - switchPhaseStart >= SWITCH_MQTT_PHASE_MS)) {\n          startRollbackWifi(\"Mang moi khong ket noi duoc MQTT Broker\");\n        }\n      }",
     "loop() · NET_SWITCHING_WIFI",
-    687,
-    704,
-    706
+    677,
+    694,
+    696
   ],
   "rollback": [
     "BTL_Esp32.ino",
     "void startRollbackWifi(const String& reason) {\n  Serial.printf(\"[WIFI] Doi mang that bai (%s) -> Quay ve mang cu: %s\\n\",\n                reason.c_str(), backupSsid.c_str());\n  pendingWifiResult = \"{\\\"cmdId\\\":\\\"\" + jsonEscape(switchCmdId) +\n                      \"\\\",\\\"ok\\\":false,\\\"ssid\\\":\\\"\" + jsonEscape(targetSsid) +\n                      \"\\\",\\\"reason\\\":\\\"\" + jsonEscape(reason) + \"\\\"}\";\n  hasPendingWifiResult = true;\n\n  WiFi.persistent(false);\n  WiFi.disconnect(false);\n  WiFi.mode(WIFI_STA);\n  if (backupSsid.length() > 0) {\n    WiFi.begin(backupSsid.c_str(), backupPass.c_str());\n  }\n  rollbackStartTime = millis();\n  lastWifiRetry = millis();\n  lastMqttAttempt = 0;\n  netState = NET_ROLLBACK_WIFI;\n}",
     "startRollbackWifi()",
-    413,
-    416,
-    419
+    403,
+    406,
+    409
   ],
   "retryResult": [
     "BTL_Esp32.ino",
     "    // Đồng bộ lại trạng thái thực từ Arduino ngay sau khi boot / reconnect\n    guiChuoiI2C(\"Q\");\n\n    if (hasPendingWifiResult) {\n      mqttClient.publish(TOPIC_WIFI_RESULT, pendingWifiResult.c_str(), false);\n      Serial.printf(\"[MQTT -> WIFI RESULT] %s\\n\", pendingWifiResult.c_str());\n      hasPendingWifiResult = false;\n      pendingWifiResult = \"\";\n    }\n    return true;\n  }",
     "tryConnectMqtt()",
-    561,
-    564,
-    567
+    551,
+    554,
+    557
   ],
   "wifiResult": [
     "server.js",
@@ -1881,9 +1881,9 @@ const CODE = {
     "BTL_Esp32.ino",
     "  // 2. Đọc I2C từ Arduino liên tục mỗi 200ms để bắt ACK ngay & cache dữ liệu\n  if (now - lastI2cPoll >= I2C_POLL_MS) {\n    lastI2cPoll = now;\n    docI2CTuArduino();\n  }",
     "loop() · I²C",
-    642,
-    643,
-    645
+    632,
+    633,
+    635
   ],
   "request": [
     "BTL_Arduino.ino",
@@ -1897,25 +1897,25 @@ const CODE = {
     "BTL_Esp32.ino",
     "  // 1. Gói dữ liệu cảm biến: \"S,<temp>,<hum>,<pir>,<door>,<led>\"\n  if (line.startsWith(\"S,\")) {\n    int i1 = line.indexOf(',', 2);\n    int i2 = line.indexOf(',', i1 + 1);\n    int i3 = line.indexOf(',', i2 + 1);\n    int i4 = line.indexOf(',', i3 + 1);\n    hasSensorData = false;\n    if (i1 <= 2 || i2 <= i1 + 1 || i3 != i2 + 2 || i4 != i3 + 2 ||\n        line.length() != i4 + 2 || !validBit(line[i2 + 1]) ||\n        !validBit(line[i3 + 1]) || !validBit(line[i4 + 1])) return;\n    String temp = line.substring(2, i1);\n    String hum = line.substring(i1 + 1, i2);\n    if (!validDhtField(temp) || !validDhtField(hum)) return;\n    lastTempStr = temp;\n    lastHumStr = hum;\n    lastPir = line[i2 + 1] - '0';\n    lastDoor = line[i3 + 1] - '0';\n    lastLed = line[i4 + 1] - '0';\n    lastSensorFrame = millis();\n    hasSensorData = true;\n    return;\n  }",
     "docI2CTuArduino()",
-    317,
-    323,
-    336
+    307,
+    313,
+    326
   ],
   "json": [
     "BTL_Esp32.ino",
     "void publishSensorJson() {\n  if (!mqttClient.connected()) return;\n  // Kiểm tra cả tuổi của khung, kể cả khi vòng lặp vừa bị chặn bởi mạng.\n  if (millis() - lastSensorFrame >= I2C_STALE_MS) {\n    hasSensorData = false;\n    mqttClient.publish(TOPIC_SENSOR, \"{\\\"deviceId\\\":\\\"\" DEVICE_ID \"\\\",\\\"err\\\":[\\\"i2c\\\"]}\", false);\n    return;\n  }\n  if (!hasSensorData) return;\n\n  bool tempErr = (lastTempStr == \"E\");\n  bool humErr  = (lastHumStr == \"E\");\n  String tempJson = (tempErr || lastTempStr == \"OFF\") ? \"null\" : lastTempStr;\n  String humJson  = (humErr  || lastHumStr  == \"OFF\") ? \"null\" : lastHumStr;\n\n  String errArr = \"[\";\n  if (tempErr) errArr += \"\\\"temp\\\"\";\n  if (tempErr && humErr) errArr += \",\";\n  if (humErr) errArr += \"\\\"hum\\\"\";\n  errArr += \"]\";\n\n  String payload = \"{\\\"deviceId\\\":\\\"\" DEVICE_ID\n                   \"\\\",\\\"temp\\\":\" + tempJson +\n                   \",\\\"hum\\\":\" + humJson +\n                   \",\\\"pir\\\":\" + String(lastPir) +\n                   \",\\\"door\\\":\" + String(lastDoor) +\n                   \",\\\"led\\\":\" + String(lastLed) +\n                   \",\\\"err\\\":\" + errArr + \"}\";\n\n  mqttClient.publish(TOPIC_SENSOR, payload.c_str(), false);\n  Serial.printf(\"[MQTT -> SENSOR] %s\\n\", payload.c_str());",
     "publishSensorJson()",
+    243,
     253,
-    263,
-    272
+    262
   ],
   "pub": [
     "BTL_Esp32.ino",
     "  String payload = \"{\\\"deviceId\\\":\\\"\" DEVICE_ID\n                   \"\\\",\\\"temp\\\":\" + tempJson +\n                   \",\\\"hum\\\":\" + humJson +\n                   \",\\\"pir\\\":\" + String(lastPir) +\n                   \",\\\"door\\\":\" + String(lastDoor) +\n                   \",\\\"led\\\":\" + String(lastLed) +\n                   \",\\\"err\\\":\" + errArr + \"}\";\n\n  mqttClient.publish(TOPIC_SENSOR, payload.c_str(), false);\n  Serial.printf(\"[MQTT -> SENSOR] %s\\n\", payload.c_str());",
     "publishSensorJson()",
-    274,
-    282,
-    282
+    264,
+    272,
+    272
   ],
   "sensor": [
     "server.js",
@@ -2033,25 +2033,25 @@ const CODE = {
     "BTL_Esp32.ino",
     "  if (t == TOPIC_LED_SET) {\n    String cmdId = \"manual\";\n    String stateStr = msg;\n    if (msg.startsWith(\"{\")) {\n      String id = extractJsonValue(msg, \"cmdId\");\n      if (id.length() > 0) cmdId = id;\n      stateStr = extractJsonValue(msg, \"state\");\n    }\n    if (stateStr == \"1\" || stateStr == \"0\") {\n      guiChuoiI2C(\"L,\" + cmdId + \",\" + stateStr);\n    }",
     "mqttCallback()",
-    484,
-    487,
-    493
+    474,
+    477,
+    483
   ],
   "doorCmd": [
     "BTL_Esp32.ino",
     "  } else if (t == TOPIC_DOOR_SET) {\n    String cmdId = \"manual\";\n    String stateStr = msg;\n    if (msg.startsWith(\"{\")) {\n      String id = extractJsonValue(msg, \"cmdId\");\n      if (id.length() > 0) cmdId = id;\n      stateStr = extractJsonValue(msg, \"state\");\n    }\n    if (stateStr == \"1\" || stateStr == \"0\") {\n      guiChuoiI2C(\"D,\" + cmdId + \",\" + stateStr);\n    }",
     "mqttCallback()",
-    495,
-    498,
-    504
+    485,
+    488,
+    494
   ],
   "i2c": [
     "BTL_Esp32.ino",
     "void guiChuoiI2C(const String& cmd) {\n  Wire.beginTransmission(SLAVE_ADDR);\n  Wire.write((const uint8_t*)cmd.c_str(), cmd.length());\n  Wire.endTransmission();\n  Serial.printf(\"[I2C -> A] %s\\n\", cmd.c_str());\n}",
     "guiChuoiI2C()",
-    224,
-    225,
-    227
+    214,
+    215,
+    217
   ],
   "enqueue": [
     "BTL_Arduino.ino",
@@ -2121,17 +2121,17 @@ const CODE = {
     "BTL_Esp32.ino",
     "  if (line.startsWith(\"A,\")) {\n    int i1 = line.indexOf(',', 2);\n    if (i1 <= 2) return;\n    String cmdId = line.substring(2, i1);\n    int i2 = line.indexOf(',', i1 + 1);\n    if (!validBit(line[i1 + 1])) return;\n    if (i2 > i1) {\n      if (i2 != i1 + 2 || line.length() != i2 + 2 || !validBit(line[i2 + 1])) return;\n      int ledSt  = line.substring(i1 + 1, i2).toInt();\n      int doorSt = line.substring(i2 + 1).toInt();\n      lastLed  = ledSt;\n      lastDoor = doorSt;\n      publishLedState(cmdId, ledSt);\n      publishDoorState(cmdId, doorSt);\n    } else {\n      if (line.length() != i1 + 2) return;\n      int ledSt = line.substring(i1 + 1).toInt();\n      lastLed = ledSt;\n      publishLedState(cmdId, ledSt);\n    }\n  }\n}",
     "docI2CTuArduino()",
-    360,
-    376,
-    378
+    350,
+    366,
+    368
   ],
   "ackDoor": [
     "BTL_Esp32.ino",
     "  // 2. Phản hồi lệnh Cửa: \"AD,<cmdId>,<doorState>,<ledState>\"\n  if (line.startsWith(\"AD,\")) {\n    int i1 = line.indexOf(',', 3);\n    int i2 = line.indexOf(',', i1 + 1);\n    if (i1 > 3 && i2 == i1 + 2 && line.length() == i2 + 2 &&\n        validBit(line[i1 + 1]) && validBit(line[i2 + 1])) {\n      String cmdId = line.substring(3, i1);\n      int doorSt   = line.substring(i1 + 1, i2).toInt();\n      int ledSt    = line.substring(i2 + 1).toInt();\n      lastDoor = doorSt;\n      lastLed  = ledSt;\n      publishDoorState(cmdId, doorSt);\n      publishLedState(\"sync\", ledSt);\n    }\n    return;\n  }",
     "docI2CTuArduino()",
-    342,
-    348,
-    354
+    332,
+    338,
+    344
   ],
   "ack": [
     "server.js",
@@ -2201,9 +2201,9 @@ const CODE = {
     "BTL_Esp32.ino",
     "bool tryConnectMqtt() {\n  String clientId = \"ESP32_\" DEVICE_ID \"_\" + String((uint32_t)ESP.getEfuseMac(), HEX);\n  Serial.print(\"[MQTT TLS] Dang ket noi... \");\n\n  bool ok;\n  if (strlen(MQTT_USER) > 0) {\n    ok = mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASS,\n                            TOPIC_STATUS, 1, true, \"offline\");\n  } else {\n    ok = mqttClient.connect(clientId.c_str(),\n                            TOPIC_STATUS, 1, true, \"offline\");\n  }\n\n  if (ok) {\n    Serial.println(\"Thanh cong!\");\n    mqttClient.publish(TOPIC_STATUS, \"online\", true);",
     "tryConnectMqtt()",
-    537,
-    542,
-    547
+    527,
+    532,
+    537
   ],
   "stale": [
     "server.js",
@@ -2217,17 +2217,17 @@ const CODE = {
     "BTL_Esp32.ino",
     "      } else {\n        if (wifiLostSince == 0) {\n          wifiLostSince = now;\n          Serial.println(\"[WIFI] Mat ket noi! Dem nguoc 60 giay truoc khi mo AP...\");\n        }\n        if (now - lastWifiRetry >= WIFI_RETRY_MS) {\n          lastWifiRetry = now;\n          if (savedSsid.length() > 0) {\n            Serial.printf(\"[WIFI] Thu ket noi lai: %s\\n\", savedSsid.c_str());\n            WiFi.begin(savedSsid.c_str(), savedPass.c_str());\n          }\n        }\n        if (now - wifiLostSince >= WIFI_LOST_TO_AP_MS) {\n          startApPortal();\n        }",
     "loop() · NET_NORMAL",
-    762,
-    767,
-    775
+    752,
+    757,
+    765
   ],
   "retry": [
     "BTL_Esp32.ino",
     "        if (!isTimeReady()) {\n          if (now - lastNtpLog >= 3000UL) {\n            lastNtpLog = now;\n            Serial.println(\"[NTP] Dang cho dong bo gio UTC de xac thuc TLS...\");\n          }\n        } else if (!mqttClient.connected()) {\n          if (now - lastMqttAttempt >= MQTT_RETRY_MS) {\n            lastMqttAttempt = now;\n            tryConnectMqtt();\n          }\n        } else {\n          mqttClient.loop();\n\n          if (now - lastSensorPub >= SENSOR_PUBLISH_MS) {\n            lastSensorPub = now;\n            publishSensorJson();\n          }\n          if (now - lastWifiInfoPub >= WIFI_INFO_MS) {\n            lastWifiInfoPub = now;\n            publishWifiInfo();\n          }",
     "loop() · NET_NORMAL",
-    740,
-    745,
-    749
+    730,
+    735,
+    739
   ],
   "pir": [
     "BTL_Arduino.ino",
@@ -2321,9 +2321,9 @@ const CODE = {
     "BTL_Esp32.ino",
     "  } else if (t == TOPIC_CFG_MOTOR) {\n    guiChuoiI2C(\"S:\" + msg);\n  } else if (t == TOPIC_CFG_LIGHT) {\n    guiChuoiI2C(\"L:\" + msg);\n  } else if (t == TOPIC_CFG_SENSOR) {\n    guiChuoiI2C(\"C:\" + msg);\n  }",
     "mqttCallback()",
-    518,
-    519,
-    523
+    508,
+    509,
+    513
   ],
   "speed": [
     "BTL_Arduino.ino",
@@ -2353,17 +2353,17 @@ const CODE = {
     "BTL_Esp32.ino",
     "void docI2CTuArduino() {\n  Wire.requestFrom((uint8_t)SLAVE_ADDR, (uint8_t)32);\n  String line = \"\";\n  while (Wire.available()) {\n    char c = (char)Wire.read();\n    if (c == '\\0' || c == '\\n' || (uint8_t)c == 255) break;\n    line += c;\n  }\n  line.trim();\n  if (line.length() == 0) {\n    hasSensorData = false;\n    return;\n  }",
     "docI2CTuArduino()",
-    303,
-    312,
-    314
+    293,
+    302,
+    304
   ],
   "i2cStale": [
     "BTL_Esp32.ino",
     "void publishSensorJson() {\n  if (!mqttClient.connected()) return;\n  // Kiểm tra cả tuổi của khung, kể cả khi vòng lặp vừa bị chặn bởi mạng.\n  if (millis() - lastSensorFrame >= I2C_STALE_MS) {\n    hasSensorData = false;\n    mqttClient.publish(TOPIC_SENSOR, \"{\\\"deviceId\\\":\\\"\" DEVICE_ID \"\\\",\\\"err\\\":[\\\"i2c\\\"]}\", false);\n    return;\n  }\n  if (!hasSensorData) return;",
     "publishSensorJson()",
-    253,
-    256,
-    259
+    243,
+    246,
+    249
   ],
   "i2cError": [
     "server.js",
@@ -3271,12 +3271,12 @@ const ACTORS=[
   ['Người lắp đặt','Cấp Wi-Fi tại chỗ cho ESP32.','WiFiManager, nút BOOT']
 ];
 const CONVENTIONS=[
-  ['Mã nguồn trong Documents/Arduino',['Tệp','Nội dung'],[
-    ['BTL/BTL_Arduino/BTL_Arduino.ino','Điều khiển tại chỗ, hàng đợi nhận lệnh và phản hồi I²C.'],
-    ['BTL/BTL_Esp32/BTL_Esp32.ino','Cầu nối I²C và MQTT, quản lý Wi-Fi, NVS, đồng bộ giờ và OTA. Firmware đã cấu hình EMQX qua TLS trên cổng 8883 và kiểm tra chứng chỉ bằng DigiCert Global Root G2.'],
+  ['Mã nguồn trong kho Git',['Tệp','Nội dung'],[
+    ['Code/BTL_Arduino/BTL_Arduino.ino','Điều khiển tại chỗ, hàng đợi nhận lệnh và phản hồi I²C.'],
+    ['Code/BTL_Esp32/BTL_Esp32.ino','Cầu nối I²C và MQTT, quản lý Wi-Fi, NVS, đồng bộ giờ và OTA. ESP32 dùng TLS cổng 8883 và DigiCert Global Root G2. Thông tin đăng nhập nằm trong mqtt_secrets.h trên máy người dùng.'],
     ['frontend_iot/server.js','Express, xác thực, Socket.IO, máy khách MQTT và lưu tệp JSON.'],
     ['frontend_iot/public/','login.html, dashboard.html, config.html, admin.html và report.html.'],
-    ['frontend_iot/database.json','Bản lưu của thiết bị '+DEVICE+' gồm '+SAMPLE.readings.length+' mẫu và '+SAMPLE.commands.length+' bản ghi lệnh. Trang mô phỏng chỉ lấy các trường cần minh họa.']
+    ['frontend_iot/database.example.json','Bản trích từ database.json của thiết bị '+DEVICE+' gồm '+SAMPLE.readings.length+' mẫu và '+SAMPLE.commands.length+' bản ghi lệnh. Trang mô phỏng chỉ lấy các trường cần minh họa.']
   ]],
   ['Chân tín hiệu',['Phần cứng','Chân','Cách xử lý'],[
     ['DHT11','D5','S1 từ 2.000 đến 60.000 ms, mặc định 5.000 ms. BOTH, TEMP hoặc HUM.'],

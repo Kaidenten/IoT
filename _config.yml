@@ -1,0 +1,6 @@
+# GitHub Pages chỉ phục vụ phần mô phỏng tĩnh.
+exclude:
+  - Code
+  - frontend_iot
+  - "*.cjs"
+  - README.md

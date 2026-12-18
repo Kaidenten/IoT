@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Config Hệ Thống - Wi-Fi & Phần Cứng IoT</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Hệ Thống IoT Cửa Tự Động</div>
+    <div class="nav-links" style="align-items: center;">
+      <a href="/">Dashboard (MHGS)</a>
+      <a href="/report">Báo cáo / Thống kê</a>
+      <a href="/config" class="active">Config (Cấu hình)</a>
+      <a href="/admin">Quản trị (Admin)</a>
+      <span id="userLabel" style="font-size: 0.85rem; opacity: 0.9; margin-left: 8px;"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Cấu Hình Thiết Bị, Wi-Fi & Phần Cứng</h1>
+      <div class="btn-group">
+        <select id="deviceSelect" class="form-control" style="width: auto;" onchange="loadConfig(this.value)"></select>
+        <span id="deviceBadge" class="badge badge-offline">ESP32: Offline</span>
+        <span id="mqttBadge" class="badge badge-offline">Broker: Đang kết nối...</span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-label">Mạng Wi-Fi ESP32 đang kết nối</div>
+        <div class="card-value" id="espSsid" style="font-size: 1.45rem;">Chưa có dữ liệu</div>
+        <div class="card-sub">Phản hồi từ Topic: btl/&lt;id&gt;/wifi/info</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Địa chỉ IP nội bộ của ESP32</div>
+        <div class="card-value" id="espIp" style="font-size: 1.45rem;">--.--.--.--</div>
+        <div class="card-sub">Dùng để nạp code không dây (OTA)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Cường độ sóng Wi-Fi (RSSI)</div>
+        <div class="card-value" id="espRssi" style="font-size: 1.45rem;">-- dBm</div>
+        <div class="card-sub" id="wifiQualitySub">Đang chờ tín hiệu từ mạch...</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 14px; color: #2563eb;">
+          1. Thiết Lập Động Cơ, Đèn & Cảm Biến (ESP32 → Arduino)
+        </div>
+        <form id="hardwareConfigForm">
+          <div class="form-group">
+            <label>Tốc độ quay động cơ cửa A1: <strong id="motorSpeedLabel">100%</strong></label>
+            <input type="range" id="motorSpeed" min="0" max="100" value="100" style="width: 100%;"
+              oninput="document.getElementById('motorSpeedLabel').textContent = this.value + '%'">
+          </div>
+
+          <div class="form-group">
+            <label>Độ sáng của đèn A2: <strong id="lightBrightnessLabel">100%</strong></label>
+            <input type="range" id="lightBrightness" min="0" max="100" value="100" style="width: 100%;"
+              oninput="document.getElementById('lightBrightnessLabel').textContent = this.value + '%'">
+          </div>
+
+          <div class="form-group">
+            <label>Tùy chọn nhận dữ liệu Cảm biến 1 (DHT11)</label>
+            <select id="dhtMode" class="form-control">
+              <option value="BOTH">Nhận cả Nhiệt độ & Độ ẩm</option>
+              <option value="TEMP">Chỉ nhận dữ liệu Nhiệt độ (°C)</option>
+              <option value="HUM">Chỉ nhận dữ liệu Độ ẩm (%)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Chu kỳ đọc Cảm biến 1 (DHT11): <strong id="s1IntervalLabel">5000 ms</strong></label>
+            <input type="number" id="s1Interval" class="form-control" min="2000" max="60000" step="100" value="5000" required
+              oninput="document.getElementById('s1IntervalLabel').textContent = this.value + ' ms'">
+            <div class="card-sub">Từ 2.000 đến 60.000 ms. Mặc định 5.000 ms.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Tốc độ quét Cảm biến 2 (PIR 1 & 2): <strong id="s2IntervalLabel">500 ms</strong></label>
+            <input type="number" id="s2Interval" class="form-control" min="100" max="30000" step="100" value="500" required
+              oninput="document.getElementById('s2IntervalLabel').textContent = this.value + ' ms'">
+          </div>
+
+          <button type="submit" class="btn btn-primary">Lưu & Áp Dụng Xuống Mạch (POST)</button>
+        </form>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <div class="card">
+          <div class="card-label" style="margin-bottom: 14px;">2. Đổi Mạng Wi-Fi Từ Xa (Lỗi tự quay về mạng cũ)</div>
+          <form id="wifiConfigForm">
+            <div class="form-group">
+              <label>Tên mạng Wi-Fi (SSID) mới</label>
+              <input type="text" id="wifiSsid" class="form-control" placeholder="Nhập chính xác tên Wi-Fi (2.4GHz)" required>
+            </div>
+
+            <div class="form-group">
+              <label>Mật khẩu Wi-Fi (không lưu vào database.json)</label>
+              <input type="password" id="wifiPassword" class="form-control" placeholder="Nhập mật khẩu Wi-Fi" autocomplete="new-password">
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="showPassCheck" onchange="togglePassword()">
+                Hiển thị mật khẩu
+              </label>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn-success">Gửi Lệnh Đổi Wi-Fi (90s)</button>
+              <button type="button" class="btn btn-danger" onclick="resetEspWifi()">Reset Wi-Fi về AP</button>
+            </div>
+            <div id="wifiSwitchStatus" class="card-sub" style="margin-top: 10px; min-height: 20px;"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-label" style="margin-bottom: 8px;">3. Khai Báo Thiết Bị & Quản Lý Tài Khoản</div>
+          <div class="card-sub" style="margin-bottom: 12px;">
+            Chức năng khai báo thiết bị mới và phân quyền người dùng nằm trong trang Quản trị.
+          </div>
+          <a href="/admin" class="btn btn-primary" style="text-decoration: none; display: inline-block;">Mở trang Quản trị (/admin)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 10px;">Lịch Sử Yêu Cầu Đổi Wi-Fi (wifi_requests)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Thiết bị</th>
+                <th>SSID</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="wifiReqBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 8px;">Tổng Quan NoSQL & Trạng Thái Bảo Mật MQTT</div>
+        <pre id="nosqlPreview" class="json-box" style="max-height: 230px;">Đang tải...</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let currentDeviceId = 'esp32_01';
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('wifiPassword');
+      input.type = document.getElementById('showPassCheck').checked ? 'text' : 'password';
+    }
+
+    function updateMQTTBadge(connected) {
+      const el = document.getElementById('mqttBadge');
+      el.textContent = connected ? 'Broker: Đã kết nối' : 'Broker: Mất kết nối';
+      el.className = connected ? 'badge badge-online' : 'badge badge-offline';
+    }
+
+    function updateDeviceInfo(dev) {
+      if (!dev) return;
+      const badge = document.getElementById('deviceBadge');
+      badge.textContent = `${dev.device_id}: ${dev.status === 'online' ? 'Online' : 'Offline'}`;
+      badge.className = dev.status === 'online' ? 'badge badge-online' : 'badge badge-offline';
+
+      document.getElementById('espSsid').textContent = dev.wifi_ssid || 'Chưa kết nối';
+      document.getElementById('espIp').textContent = dev.ip || '--.--.--.--';
+      document.getElementById('espRssi').textContent = dev.rssi !== null && dev.rssi !== undefined ? `${dev.rssi} dBm` : '-- dBm';
+
+      const sub = document.getElementById('wifiQualitySub');
+      if (typeof dev.rssi === 'number') {
+        if (dev.rssi >= -60) sub.textContent = 'Tín hiệu rất mạnh & ổn định';
+        else if (dev.rssi >= -75) sub.textContent = 'Tín hiệu khá tốt';
+        else sub.textContent = 'Tín hiệu yếu, nên đặt ESP32 gần Router hơn';
+      } else {
+        sub.textContent = 'Đang chờ tín hiệu từ mạch...';
+      }
+    }
+
+    function setWifiStatus(text, color) {
+      const el = document.getElementById('wifiSwitchStatus');
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    async function loadConfig(deviceId = currentDeviceId) {
+      currentDeviceId = deviceId;
+      const res = await fetch(`/api/config?deviceId=${encodeURIComponent(deviceId)}`);
+      if (res.status === 401) { window.location.href = '/login'; return; }
+      if (res.status === 403) { alert('Bạn không có quyền Admin!'); window.location.href = '/'; return; }
+      const data = await res.json();
+
+      document.getElementById('userLabel').textContent = `${data.user.username} (${data.user.role})`;
+
+      const sel = document.getElementById('deviceSelect');
+      sel.innerHTML = '';
+      (data.devices || []).forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.device_id;
+        opt.textContent = d.device_id;
+        if (d.device_id === data.device.device_id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      currentDeviceId = data.device.device_id;
+
+      updateMQTTBadge(data.mqttConnected);
+      updateDeviceInfo(data.device);
+
+      const hw = data.config.hardware;
+      document.getElementById('motorSpeed').value = hw.motorSpeed;
+      document.getElementById('motorSpeedLabel').textContent = hw.motorSpeed + '%';
+      document.getElementById('lightBrightness').value = hw.lightBrightness;
+      document.getElementById('lightBrightnessLabel').textContent = hw.lightBrightness + '%';
+      document.getElementById('dhtMode').value = hw.dhtMode;
+      document.getElementById('s1Interval').value = hw.s1Interval;
+      document.getElementById('s1IntervalLabel').textContent = hw.s1Interval + ' ms';
+      document.getElementById('s2Interval').value = hw.s2Interval;
+      document.getElementById('s2IntervalLabel').textContent = hw.s2Interval + ' ms';
+
+      const statusMap = {
+        pending: '<span class="badge badge-purple">Đang chờ</span>',
+        success: '<span class="badge badge-online">Thành công</span>',
+        failed: '<span class="badge badge-offline">Thất bại (Rollback)</span>',
+        timeout: '<span class="badge badge-offline">Timeout 90s</span>'
+      };
+      document.getElementById('wifiReqBody').innerHTML = (data.wifiRequests || []).length > 0
+        ? data.wifiRequests.map((w) => `
+            <tr>
+              <td>${new Date(w.created_at).toLocaleString('vi-VN')}</td>
+              <td>${esc(w.device_id)}</td>
+              <td>${esc(w.ssid)}</td>
+              <td>${statusMap[w.status] || esc(w.status)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:#64748b;">Chưa có yêu cầu đổi Wi-Fi</td></tr>';
+
+      document.getElementById('nosqlPreview').textContent = JSON.stringify({
+        mqttTlsActive: data.mqttTlsActive,
+        mqttAuthActive: data.mqttAuthActive,
+        config: data.config,
+        collections_summary: data.collectionsSummary
+      }, null, 2);
+    }
+
+    document.getElementById('hardwareConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch('/api/config/hardware', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            deviceId: currentDeviceId,
+            motorSpeed: Number(document.getElementById('motorSpeed').value),
+            lightBrightness: Number(document.getElementById('lightBrightness').value),
+            dhtMode: document.getElementById('dhtMode').value,
+            s1Interval: Number(document.getElementById('s1Interval').value),
+            s2Interval: Number(document.getElementById('s2Interval').value)
+          })
+        });
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || `Lỗi ${res.status}`);
+        alert(result.message);
+        loadConfig(currentDeviceId);
+      } catch (err) {
+        alert('Không thể lưu cấu hình: ' + err.message);
+      }
+    });
+
+    document.getElementById('wifiConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ssid = document.getElementById('wifiSsid').value.trim();
+      const password = document.getElementById('wifiPassword').value;
+
+      try {
+        const res = await fetch('/api/config/wifi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deviceId: currentDeviceId, ssid, password })
+        });
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || `Lỗi ${res.status}`);
+        document.getElementById('wifiPassword').value = '';
+        setWifiStatus(result.message, '#d97706');
+        loadConfig(currentDeviceId);
+      } catch (err) {
+        setWifiStatus('Lỗi gửi lệnh: ' + err.message, '#dc2626');
+      }
+    });
+
+    async function resetEspWifi() {
+      if (!confirm(`Gửi lệnh RESET Wi-Fi xuống ${currentDeviceId}? ESP32 sẽ mở AP cấu hình tại 192.168.4.1.`)) return;
+      const res = await fetch('/api/config/wifi-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId: currentDeviceId })
+      });
+      if (res.status === 401) { window.location.href = '/login'; return; }
+      const result = await res.json();
+      setWifiStatus(result.message, '#7c3aed');
+      loadConfig(currentDeviceId);
+    }
+
+    socket.on('connect_error', (err) => {
+      if (err && err.message === 'UNAUTHORIZED') window.location.href = '/login';
+    });
+    socket.on('auth_revoked', (data) => {
+      alert((data && data.message) || 'Phiên đăng nhập đã hết hiệu lực.');
+      window.location.href = '/login';
+    });
+    socket.on('mqtt_status', updateMQTTBadge);
+    socket.on('device_update', (dev) => {
+      if (dev.device_id === currentDeviceId) updateDeviceInfo(dev);
+    });
+    socket.on('wifi_result', (res) => {
+      if (res.deviceId !== currentDeviceId) return;
+      const color = res.status === 'success' ? '#16a34a' : '#dc2626';
+      setWifiStatus(res.message, color);
+      loadConfig(currentDeviceId);
+    });
+
+    loadConfig(currentDeviceId);
+  </script>
+</body>
+</html>

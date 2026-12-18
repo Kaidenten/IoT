@@ -4,9 +4,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '../..');
+const root = __dirname;
 const server = fs.readFileSync(path.join(root,'frontend_iot/server.js'),'utf8');
-const fixture = JSON.parse(fs.readFileSync(path.join(root,'frontend_iot/database.json'),'utf8'));
+const dataFile = process.argv.includes('--local') ? 'database.json' : 'database.example.json';
+const fixture = JSON.parse(fs.readFileSync(path.join(root,'frontend_iot',dataFile),'utf8'));
 const id = 'esp32_01';
 let now = Date.parse('2026-12-18T12:00:00Z');
 

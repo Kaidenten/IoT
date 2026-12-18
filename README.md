@@ -1,4 +1,48 @@
-# Mô phỏng cửa tự động và đèn IoT
+# Cửa tự động và đèn IoT
+
+Arduino Uno đọc DHT11 và hai cảm biến PIR, điều khiển động cơ cửa và đèn. ESP32 trao đổi với Uno qua I²C, chuyển dữ liệu và lệnh qua MQTT/TLS. Máy chủ Node.js cung cấp Dashboard, trang cấu hình, quản trị tài khoản, báo cáo và CSV.
+
+| Thành phần | Vị trí |
+| --- | --- |
+| Arduino Uno | [Code/BTL_Arduino](Code/BTL_Arduino/) |
+| ESP32 | [Code/BTL_Esp32](Code/BTL_Esp32/) |
+| Backend Node.js và giao diện web | [frontend_iot](frontend_iot/) và [frontend_iot/public](frontend_iot/public/) |
+| Dataflow ngoại tuyến | [index.html](index.html), [assets](assets/), [kich-ban](kich-ban/) và [bản HTML độc lập](Mo-phong-cua-tu-dong.html) |
+
+## Chạy ứng dụng trên máy tính
+
+Từ thư mục gốc của kho, dùng PowerShell với Node.js và npm. Bản này đã được thử với Node.js 24.
+
+```powershell
+Set-Location frontend_iot
+npm.cmd ci
+Copy-Item -LiteralPath .env.example -Destination .env
+```
+
+Chỉ sao chép tệp mẫu khi chưa có `.env`. Đặt hai mật khẩu riêng trong `INIT_ADMIN_PASS` và `INIT_USER_PASS` trước khi chạy lần đầu. Máy chủ tạo tài khoản `admin` và `user` khi chưa có tài khoản nào. Đổi biến sau khi khởi tạo sẽ không thay mật khẩu đã lưu.
+
+Để chạy với phần cứng, điền `MQTT_URL` theo dạng `mqtts://TEN_MIEN_BROKER:8883`, cùng `MQTT_USER` và `MQTT_PASS`. Để trống `MQTT_URL` nếu chỉ muốn xem giao diện và báo cáo trên máy. Lúc đó trạng thái MQTT sẽ hiển thị ngắt kết nối.
+
+Nếu muốn thử với dữ liệu mẫu, chạy lệnh sau trước khi khởi động lần đầu. Lệnh giữ nguyên cơ sở dữ liệu nếu đã có.
+
+```powershell
+if (-not (Test-Path -LiteralPath database.json)) {
+    Copy-Item -LiteralPath database.example.json -Destination database.json
+}
+```
+
+Chạy `npm.cmd start` trong `frontend_iot`, sau đó mở [localhost:3000](http://localhost:3000). Nếu bỏ qua dữ liệu mẫu, máy chủ sẽ tạo cơ sở dữ liệu mới. GitHub Pages chỉ phục vụ phần Dataflow tĩnh.
+
+## Cấu hình hai bo mạch
+
+1. Chọn Arduino Uno trong Arduino IDE, cài **DHT sensor library** và **Adafruit Unified Sensor**, rồi mở `Code/BTL_Arduino/BTL_Arduino.ino`.
+2. Cài bộ bo ESP32 của Espressif, **PubSubClient** và **WiFiManager**. Trong `Code/BTL_Esp32`, sao chép `mqtt_secrets.example.h` thành `mqtt_secrets.h`. Điền `MQTT_SERVER` bằng tên miền không kèm giao thức hay cổng, sau đó điền tài khoản MQTT dành cho thiết bị.
+3. Mở `Code/BTL_Esp32/BTL_Esp32.ino` và chọn đúng bo ESP32. Mã sử dụng TLS cổng 8883 với CA DigiCert Global Root G2. Nếu dùng broker khác, kiểm tra CA tương ứng. Mã thiết bị mặc định là `esp32_01`.
+4. Sau khi nạp đúng firmware cho từng bo, cấu hình mạng qua WiFiManager nếu ESP32 chưa có mạng đã lưu. Xem chân tín hiệu trong **Phân tích → Quy ước kỹ thuật**.
+
+`.gitignore` loại trừ `.env`, `mqtt_secrets.h`, `database.json`, thư viện cài bằng npm và tệp biên dịch. Giữ thông tin kết nối thật trong các tệp riêng trên máy.
+
+## Xem Dataflow
 
 Mở **Mo-phong-cua-tu-dong.html** bằng Chrome hoặc Edge. Chỉ cần mang theo tệp này để trình bày trên máy khác. Khi sửa mã trong dự án, mở **index.html** để xem trực tiếp các thay đổi trong `assets/` và `kich-ban/`.
 
@@ -42,10 +86,10 @@ NV10 giữ nguyên phép đếm `pirEvents` trong `server.js`. Cả 11 mẫu đ�
 
 Trích đoạn hiển thị trong mỗi bước có tên tệp và số dòng gốc. Các tình huống như đổi mạng, mất gói, nhận ACK muộn và thay tốc độ là ví dụ theo mã nguồn. Tên mạng và thông số kết nối trong ví dụ là dữ liệu minh họa. Tệp mô phỏng không nhúng `.env`, tài khoản, mật khẩu, địa chỉ IP thật hay tên mạng thật.
 
-| Đường dẫn tương đối từ Documents/Arduino | Vai trò |
+| Đường dẫn trong kho | Vai trò |
 | --- | --- |
-| `BTL/BTL_Arduino/BTL_Arduino.ino` | Arduino Uno, hai PIR, DHT11, SW1/SW2, LED, L298N và hàng đợi I²C |
-| `BTL/BTL_Esp32/BTL_Esp32.ino` | ESP32, I²C, WiFiManager, MQTT/TLS và EMQX |
+| `Code/BTL_Arduino/BTL_Arduino.ino` | Arduino Uno, hai PIR, DHT11, SW1/SW2, LED, L298N và hàng đợi I²C |
+| `Code/BTL_Esp32/BTL_Esp32.ino` | ESP32, I²C, WiFiManager, MQTT/TLS và EMQX |
 | `frontend_iot/server.js` | Express, Socket.IO, MQTT, tài khoản và tệp JSON |
 | `frontend_iot/public/*.html` | Đăng nhập, Dashboard, cấu hình, quản trị và báo cáo |
 
@@ -53,7 +97,7 @@ Firmware ESP32 đã cấu hình EMQX qua TLS cổng 8883 và dùng chứng chỉ
 
 ## Cập nhật bản trình chiếu
 
-Trang đã đóng gói không tự thay đổi theo tệp dữ liệu đang chạy. Với cấu trúc `Documents/Arduino/Mo_ta_Bai_tap_lon_IoT-main/Dataflow`, các công cụ đọc `BTL` và `frontend_iot` từ `Documents/Arduino`. Chạy các lệnh sau trong `Dataflow` bằng Node.js.
+Trang đã đóng gói không tự thay đổi theo dữ liệu đang chạy. Mở PowerShell ở thư mục gốc của kho. Các lệnh dưới đây dùng mã nguồn trong `Code` và `frontend_iot`, cùng dữ liệu đã lọc trong `frontend_iot/database.example.json`.
 
 ```powershell
 node trich-xuat.cjs
@@ -66,3 +110,5 @@ node dong-goi.cjs
 - `kiem-tra.cjs` kiểm tra các tình huống, đối chiếu gói tin với từng mẫu và kiểm tra một số trạng thái cuối.
 - `kiem-tra-may-chu.cjs` chạy các hàm trong `server.js` với dữ liệu và bộ hẹn giờ trong bộ nhớ, đối chiếu thống kê và CSV với Dataflow cho cả hai phạm vi. Bài kiểm tra không mở máy chủ, không kết nối MQTT và không thay đổi tệp dữ liệu.
 - `dong-goi.cjs` gộp CSS, JavaScript và dữ liệu vào `Mo-phong-cua-tu-dong.html`. `nv9-dieu-khien-led.html` vẫn dẫn tới NV9.
+
+Nếu cần dùng dữ liệu riêng trên máy, thêm `--local` vào lệnh `node trich-xuat.cjs` và `node kiem-tra-may-chu.cjs`. Trước khi chia sẻ, kiểm tra các bản ghi và trích đoạn mã đã đưa vào `kich-ban/nguon.js` và tệp HTML. Để quay về dữ liệu mẫu, chạy lại bốn lệnh trên không kèm tùy chọn.

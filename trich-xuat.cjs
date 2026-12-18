@@ -1,11 +1,11 @@
-// Chạy bằng Node.js trong thư mục mô phỏng. Chỉ đọc mã và dữ liệu của dự án bên cạnh.
+// Chạy từ bản sao của kho Git. Mặc định chỉ dùng dữ liệu mẫu đã lọc.
 // Mỗi mục chọn một đoạn mã, tên hàm và dòng cần nhấn mạnh (tính từ 1).
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../..');
+const root = __dirname;
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/^\uFEFF/, '');
 const files = {
-  ar: 'BTL/BTL_Arduino/BTL_Arduino.ino', esp: 'BTL/BTL_Esp32/BTL_Esp32.ino',
+  ar: 'Code/BTL_Arduino/BTL_Arduino.ino', esp: 'Code/BTL_Esp32/BTL_Esp32.ino',
   be: 'frontend_iot/server.js',
   ...Object.fromEntries(['login','dashboard','config','admin','report'].map(k => [k, 'frontend_iot/public/' + k + '.html']))
 };
@@ -153,7 +153,7 @@ clip('resend','be','connectMqtt()',720,736,733,734);
 clip('locked','be','handleDeviceControl()',845,861,856,858);
 clip('lockButtons','dashboard','renderDevice()',146,161,152,156);
 
-const db = JSON.parse(read('frontend_iot/database.json'));
+const db = JSON.parse(read(process.argv.includes('--local') ? 'frontend_iot/database.json' : 'frontend_iot/database.example.json'));
 const deviceId = sources.esp.join('\n').match(/^#define\s+DEVICE_ID\s+"([\w-]+)"/m)[1];
 const dev = db.devices.find(d => d.device_id === deviceId);
 const {motorSpeed,lightBrightness,dhtMode,s1Interval,s2Interval} = dev.config;

@@ -1,0 +1,1282 @@
+{
+  "users": [],
+  "devices": [
+    {
+      "device_id": "esp32_01",
+      "status": "offline",
+      "config": {
+        "motorSpeed": 100,
+        "lightBrightness": 100,
+        "dhtMode": "BOTH",
+        "s1Interval": 5000,
+        "s2Interval": 500
+      }
+    }
+  ],
+  "readings": [
+    {
+      "id": "r1",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:44:29.375Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r2",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:44:34.074Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r3",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:44:39.073Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r4",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:49:56.132Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r5",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:00.831Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r6",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:05.829Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r7",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:10.827Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r8",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:15.827Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r9",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:20.828Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r10",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:25.829Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r11",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:30.832Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r12",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:35.828Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r13",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:40.826Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r14",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:45.826Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r15",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:50.826Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r16",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:50:55.825Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r17",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:00.825Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r18",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:05.827Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r19",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:10.825Z",
+      "temp": null,
+      "hum": null,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": [
+        "temp",
+        "hum"
+      ]
+    },
+    {
+      "id": "r20",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:15.829Z",
+      "temp": 24.6,
+      "hum": 69,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r21",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:44.785Z",
+      "temp": 24.4,
+      "hum": 69,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r22",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:49.481Z",
+      "temp": 24.5,
+      "hum": 69,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r23",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:54.481Z",
+      "temp": 24.6,
+      "hum": 69,
+      "pir": 1,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r24",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:51:59.481Z",
+      "temp": 24.6,
+      "hum": 69,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r25",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:04.482Z",
+      "temp": 24.7,
+      "hum": 69,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r26",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:09.484Z",
+      "temp": 24.7,
+      "hum": 68,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r27",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:14.480Z",
+      "temp": 24.8,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r28",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:19.481Z",
+      "temp": 24.8,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r29",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:24.480Z",
+      "temp": 24.9,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r30",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:29.482Z",
+      "temp": 24.9,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r31",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:34.482Z",
+      "temp": 25,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r32",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:39.480Z",
+      "temp": 25,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r33",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:44.479Z",
+      "temp": 25,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r34",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:49.482Z",
+      "temp": 25,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r35",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:54.480Z",
+      "temp": 25,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r36",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:52:59.480Z",
+      "temp": 25.1,
+      "hum": 68,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r37",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:04.478Z",
+      "temp": 25.1,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r38",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:09.479Z",
+      "temp": 25.1,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r39",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:14.479Z",
+      "temp": 25.2,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r40",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:19.484Z",
+      "temp": 25.2,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r41",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:24.479Z",
+      "temp": 25.2,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r42",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:29.479Z",
+      "temp": 25.2,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r43",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:34.478Z",
+      "temp": 25.3,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r44",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:39.478Z",
+      "temp": 25.3,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r45",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:44.478Z",
+      "temp": 25.3,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r46",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:49.477Z",
+      "temp": 25.3,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r47",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:54.477Z",
+      "temp": 25.4,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r48",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:53:59.477Z",
+      "temp": 25.4,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r49",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:04.477Z",
+      "temp": 25.4,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r50",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:09.477Z",
+      "temp": 25.4,
+      "hum": 67,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r51",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:14.477Z",
+      "temp": 25.4,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r52",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:19.478Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r53",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:24.478Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r54",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:29.476Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r55",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:34.476Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r56",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:39.475Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r57",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:44.476Z",
+      "temp": 25.5,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r58",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:49.477Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r59",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:54.486Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r60",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:54:59.477Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r61",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:04.475Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r62",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:09.474Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r63",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:14.477Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r64",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:19.474Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r65",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:24.476Z",
+      "temp": 25.6,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r66",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:29.474Z",
+      "temp": 25.7,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r67",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:34.476Z",
+      "temp": 25.7,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r68",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:39.474Z",
+      "temp": 25.7,
+      "hum": 66,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r69",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:44.475Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r70",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:49.473Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r71",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:54.473Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r72",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:55:59.473Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r73",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:04.473Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r74",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:09.475Z",
+      "temp": 25.7,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r75",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:14.473Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r76",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:19.472Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r77",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:24.472Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r78",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:29.513Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r79",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:34.471Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r80",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:39.475Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r81",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T08:56:44.476Z",
+      "temp": 25.8,
+      "hum": 65,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r82",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:46:40.784Z",
+      "temp": 23.4,
+      "hum": 73,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r83",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:46:45.368Z",
+      "temp": 23.5,
+      "hum": 73,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r84",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:46:50.366Z",
+      "temp": 23.6,
+      "hum": 73,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r85",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:46:55.367Z",
+      "temp": 23.7,
+      "hum": 73,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r86",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:00.367Z",
+      "temp": 23.8,
+      "hum": 73,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r87",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:05.365Z",
+      "temp": 23.9,
+      "hum": 73,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r88",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:10.368Z",
+      "temp": 24,
+      "hum": 73,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r89",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:15.366Z",
+      "temp": 24,
+      "hum": 72,
+      "pir": 0,
+      "door": 1,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r90",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:20.366Z",
+      "temp": 24,
+      "hum": 72,
+      "pir": 0,
+      "door": 0,
+      "led": 1,
+      "err": []
+    },
+    {
+      "id": "r91",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:25.368Z",
+      "temp": 24.1,
+      "hum": 72,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    },
+    {
+      "id": "r92",
+      "device_id": "esp32_01",
+      "ts": "2026-12-18T12:47:30.366Z",
+      "temp": 24.2,
+      "hum": 72,
+      "pir": 0,
+      "door": 0,
+      "led": 0,
+      "err": []
+    }
+  ],
+  "led_commands": [
+    {
+      "id": "c1",
+      "device_id": "esp32_01",
+      "cmd_id": "l94849756",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": null,
+      "status": "timeout",
+      "created_at": "2026-12-18T08:43:12.615Z",
+      "acked_at": null,
+      "requested_by": "web"
+    },
+    {
+      "id": "c2",
+      "device_id": "esp32_01",
+      "cmd_id": "pir",
+      "type": "led",
+      "requested_state": 1,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T08:51:19.031Z",
+      "acked_at": "2026-12-18T08:52:13.681Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c3",
+      "device_id": "esp32_01",
+      "cmd_id": "pir",
+      "type": "door",
+      "requested_state": 1,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T08:51:19.031Z",
+      "acked_at": "2026-12-18T08:52:13.681Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c4",
+      "device_id": "esp32_01",
+      "cmd_id": "l4fc40c3d",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T08:51:45.116Z",
+      "acked_at": "2026-12-18T08:51:45.484Z",
+      "requested_by": "web"
+    },
+    {
+      "id": "c5",
+      "device_id": "esp32_01",
+      "cmd_id": "ld473dfbb",
+      "type": "led",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T08:54:45.275Z",
+      "acked_at": "2026-12-18T08:54:45.476Z",
+      "requested_by": "web"
+    },
+    {
+      "id": "c6",
+      "device_id": "esp32_01",
+      "cmd_id": "l63748f47",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T08:54:47.545Z",
+      "acked_at": "2026-12-18T08:54:47.876Z",
+      "requested_by": "web"
+    },
+    {
+      "id": "c7",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_ca25ad3f",
+      "type": "led",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T12:46:45.367Z",
+      "acked_at": "2026-12-18T12:46:45.367Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c8",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_0153de07",
+      "type": "door",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T12:46:45.368Z",
+      "acked_at": "2026-12-18T12:46:45.368Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c9",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_be29279f",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T12:46:51.767Z",
+      "acked_at": "2026-12-18T12:46:51.767Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c10",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_d7ebfdbe",
+      "type": "door",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T12:46:51.768Z",
+      "acked_at": "2026-12-18T12:46:51.768Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c11",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_78e8c737",
+      "type": "led",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:10.367Z",
+      "acked_at": "2026-12-18T12:47:10.367Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c12",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_592d2b71",
+      "type": "door",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:10.367Z",
+      "acked_at": "2026-12-18T12:47:10.367Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c13",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_8659fb39",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:16.366Z",
+      "acked_at": "2026-12-18T12:47:16.366Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c14",
+      "device_id": "esp32_01",
+      "cmd_id": "pir_54cc562f",
+      "type": "door",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:16.366Z",
+      "acked_at": "2026-12-18T12:47:16.366Z",
+      "requested_by": "pir_auto"
+    },
+    {
+      "id": "c15",
+      "device_id": "esp32_01",
+      "cmd_id": "lbea204cd",
+      "type": "led",
+      "requested_state": 1,
+      "actual_state": 1,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:19.757Z",
+      "acked_at": "2026-12-18T12:47:19.965Z",
+      "requested_by": "web"
+    },
+    {
+      "id": "c16",
+      "device_id": "esp32_01",
+      "cmd_id": "l9a24d6fa",
+      "type": "led",
+      "requested_state": 0,
+      "actual_state": 0,
+      "status": "acked",
+      "created_at": "2026-12-18T12:47:21.691Z",
+      "acked_at": "2026-12-18T12:47:21.970Z",
+      "requested_by": "web"
+    }
+  ],
+  "wifi_requests": []
+}

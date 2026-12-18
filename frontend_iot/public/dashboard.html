@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard (MHGS) - Hệ Thống IoT Cửa Tự Động</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Hệ Thống IoT Cửa Tự Động</div>
+    <div class="nav-links">
+      <a href="/" class="active">Dashboard (MHGS)</a>
+      <a href="/report">Báo cáo / Thống kê</a>
+      <a href="/config" class="admin-only hidden">Config (Cấu hình)</a>
+      <a href="/admin" class="admin-only hidden">Quản trị (Admin)</a>
+      <span id="userLabel" style="font-size: 0.85rem; opacity: 0.9; margin-left: 8px;"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Giám Sát & Điều Khiển Thời Gian Thực</h1>
+      <div class="btn-group">
+        <select id="deviceSelect" class="form-control" style="width: auto;" onchange="loadDashboard(this.value)"></select>
+        <span id="deviceBadge" class="badge badge-offline">ESP32: Offline</span>
+        <span id="mqttBadge" class="badge badge-offline">Broker: Đang kết nối...</span>
+      </div>
+    </div>
+
+    <div id="sensorAlert" class="alert alert-warn hidden"></div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-label">Nhiệt độ (DHT11)</div>
+        <div class="card-value" id="tempVal">-- °C</div>
+        <div class="card-sub" id="lastSeenSub">Chưa nhận dữ liệu</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Độ ẩm (DHT11)</div>
+        <div class="card-value" id="humVal">-- %</div>
+        <div class="card-sub">Chu kỳ mặc định: 5 giây/lần</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Cảm biến chuyển động (PIR)</div>
+        <div class="card-value" id="pirVal" style="font-size: 1.45rem;">Không có người</div>
+        <div class="card-sub" id="pirSub">Trạng thái: 0</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Kết nối & Bảo mật MQTT</div>
+        <div class="card-value" id="tlsVal" style="font-size: 1.35rem;">Đang tải...</div>
+        <div class="card-sub" id="wifiMiniSub">Wi-Fi: --</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Điều khiển Cửa tự động (Động cơ)</div>
+        <div class="card-value" id="doorStateText" style="font-size: 1.65rem; margin-bottom: 12px;">ĐANG ĐÓNG</div>
+        <div class="btn-group">
+          <button class="btn btn-success" id="btnDoorOpen" onclick="sendControl('door', 1)">Mở Cửa</button>
+          <button class="btn btn-danger" id="btnDoorClose" onclick="sendControl('door', 0)">Đóng Cửa</button>
+        </div>
+        <div class="card-sub hidden" id="motorLocked">Tốc độ động cơ đang ở 0%. Tăng tốc độ để điều khiển cửa.</div>
+        <div class="card-sub" id="doorCmdStatus" style="margin-top: 10px;">Sẵn sàng điều khiển.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Điều khiển Đèn chiếu sáng</div>
+        <div class="card-value" id="ledStateText" style="font-size: 1.65rem; margin-bottom: 12px;">ĐANG TẮT</div>
+        <div class="btn-group">
+          <button class="btn btn-warning" id="btnLedOn" onclick="sendControl('led', 1)">Bật Đèn</button>
+          <button class="btn btn-light" id="btnLedOff" onclick="sendControl('led', 0)">Tắt Đèn</button>
+        </div>
+        <div class="card-sub" id="ledCmdStatus" style="margin-top: 10px;">Sẵn sàng điều khiển.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 10px;">Nhật ký lệnh gần nhất (led_commands)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Loại</th>
+                <th>Lệnh</th>
+                <th>Thực thi bởi</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="cmdBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 10px;">Dữ liệu cảm biến gần nhất (readings)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Nhiệt độ</th>
+                <th>Độ ẩm</th>
+                <th>PIR</th>
+                <th>Cửa / Đèn</th>
+              </tr>
+            </thead>
+            <tbody id="readingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let currentDeviceId = 'esp32_01';
+    let cmdRows = [];
+    let readingRows = [];
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    function updateMQTTBadge(connected) {
+      const el = document.getElementById('mqttBadge');
+      el.textContent = connected ? 'Broker: Đã kết nối' : 'Broker: Mất kết nối';
+      el.className = connected ? 'badge badge-online' : 'badge badge-offline';
+    }
+
+    function renderDevice(dev) {
+      if (!dev) return;
+      const badge = document.getElementById('deviceBadge');
+      badge.textContent = `${dev.device_id}: ${dev.status === 'online' ? 'Online' : 'Offline'}`;
+      badge.className = dev.status === 'online' ? 'badge badge-online' : 'badge badge-offline';
+
+      const locked = dev.config?.motorSpeed === 0;
+      const i2cError = dev.err?.includes('i2c');
+      document.getElementById('motorLocked').classList.toggle('hidden', !locked);
+      document.getElementById('btnDoorOpen').disabled = locked;
+      document.getElementById('btnDoorClose').disabled = locked;
+      document.getElementById('tempVal').textContent = typeof dev.temp === 'number' ? `${dev.temp.toFixed(1)} °C` : '-- °C';
+      document.getElementById('humVal').textContent = typeof dev.hum === 'number' ? `${dev.hum.toFixed(1)} %` : '-- %';
+      document.getElementById('lastSeenSub').textContent = dev.last_seen
+        ? `Cập nhật: ${new Date(dev.last_seen).toLocaleTimeString('vi-VN')}`
+        : 'Chưa nhận dữ liệu';
+
+      const pirEl = document.getElementById('pirVal');
+      pirEl.textContent = dev.pir === 1 ? 'CÓ NGƯỜI' : 'Không có người';
+      pirEl.style.color = dev.pir === 1 ? '#dc2626' : '#0f172a';
+      document.getElementById('pirSub').textContent = `Trạng thái: ${dev.pir}`;
+
+      const doorEl = document.getElementById('doorStateText');
+      doorEl.textContent = dev.door === 1 ? 'ĐANG MỞ' : 'ĐANG ĐÓNG';
+      doorEl.style.color = dev.door === 1 ? '#16a34a' : '#334155';
+
+      const ledEl = document.getElementById('ledStateText');
+      ledEl.textContent = dev.led === 1 ? 'ĐANG BẬT' : 'ĐANG TẮT';
+      ledEl.style.color = dev.led === 1 ? '#d97706' : '#334155';
+
+      const wifiText = dev.wifi_ssid ? `${dev.wifi_ssid} (${dev.rssi ?? '--'} dBm)` : '--';
+      document.getElementById('wifiMiniSub').textContent = `Wi-Fi: ${wifiText}`;
+
+      const alertEl = document.getElementById('sensorAlert');
+      if (i2cError) {
+        alertEl.textContent = 'Mất dữ liệu I²C từ Arduino. Kiểm tra nguồn và hai đường SDA, SCL.';
+        alertEl.classList.remove('hidden');
+        for (const el of [pirEl, doorEl, ledEl]) {
+          el.textContent = 'Chưa có dữ liệu';
+          el.style.color = '#64748b';
+        }
+        document.getElementById('pirSub').textContent = 'Đang chờ khung I²C mới';
+      } else if (Array.isArray(dev.err) && dev.err.length > 0) {
+        alertEl.textContent = `Cảnh báo cảm biến lỗi đọc: ${dev.err.join(', ')}. Kiểm tra dây nối DHT11.`;
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function renderCommands() {
+      const statusBadge = {
+        pending: '<span class="badge badge-purple">Chờ ACK</span>',
+        acked: '<span class="badge badge-online">Đã xác nhận</span>',
+        failed: '<span class="badge badge-offline">Sai trạng thái</span>',
+        timeout: '<span class="badge badge-offline">Quá hạn</span>'
+      };
+      document.getElementById('cmdBody').innerHTML = cmdRows.length
+        ? cmdRows.slice(0, 12).map((c) => `
+            <tr>
+              <td>${new Date(c.created_at).toLocaleTimeString('vi-VN')}</td>
+              <td>${c.type === 'door' ? 'Cửa' : 'Đèn'}</td>
+              <td>${c.type === 'door' ? (c.requested_state ? 'Mở' : 'Đóng') : (c.requested_state ? 'Bật' : 'Tắt')}</td>
+              <td>${esc(c.requested_by)}</td>
+              <td>${statusBadge[c.status] || esc(c.status)}${c.late_acked_at ? ' · ACK muộn' : ''}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:#64748b;">Chưa có lệnh điều khiển</td></tr>';
+    }
+
+    function renderReadings() {
+      document.getElementById('readingBody').innerHTML = readingRows.length
+        ? readingRows.slice(0, 10).map((r) => `
+            <tr>
+              <td>${new Date(r.ts).toLocaleTimeString('vi-VN')}</td>
+              <td>${typeof r.temp === 'number' ? r.temp.toFixed(1) + ' °C' : '--'}</td>
+              <td>${typeof r.hum === 'number' ? r.hum.toFixed(1) + ' %' : '--'}</td>
+              <td>${r.pir ? 'Có' : 'Không'}</td>
+              <td>${r.door ? 'Mở' : 'Đóng'} / ${r.led ? 'Bật' : 'Tắt'}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:#64748b;">Chưa có bản ghi cảm biến</td></tr>';
+    }
+
+    async function sendControl(type, state) {
+      const statusEl = document.getElementById(type === 'door' ? 'doorCmdStatus' : 'ledCmdStatus');
+      statusEl.textContent = 'Đang gửi lệnh...';
+      statusEl.style.color = '#7c3aed';
+      try {
+        const res = await fetch(`/api/control/${type}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deviceId: currentDeviceId, state })
+        });
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gửi lệnh thất bại');
+        // ACK qua Socket.IO có thể đến trước phản hồi HTTP.
+        if (cmdRows.some(c => c.id === data.command.id && c.status !== 'pending')) return;
+        statusEl.textContent = data.message;
+        statusEl.style.color = '#d97706';
+      } catch (err) {
+        statusEl.textContent = 'Lỗi: ' + err.message;
+        statusEl.style.color = '#dc2626';
+      }
+    }
+
+    async function loadDashboard(deviceId = currentDeviceId) {
+      currentDeviceId = deviceId;
+      const res = await fetch(`/api/dashboard?deviceId=${encodeURIComponent(deviceId)}`);
+      if (res.status === 401) { window.location.href = '/login'; return; }
+      const data = await res.json();
+
+      document.getElementById('userLabel').textContent = `${data.user.username} (${data.user.role})`;
+      document.querySelectorAll('.admin-only').forEach((el) => {
+        el.classList.toggle('hidden', data.user.role !== 'admin');
+      });
+
+      const sel = document.getElementById('deviceSelect');
+      sel.innerHTML = '';
+      (data.devices || []).forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.device_id;
+        opt.textContent = `${d.device_id}${d.name && d.name !== d.device_id ? ' - ' + d.name : ''}`;
+        if (d.device_id === data.device.device_id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      currentDeviceId = data.device.device_id;
+
+      document.getElementById('tlsVal').textContent =
+        data.mqttTlsActive ? 'TLS 8883: BẬT' : 'TLS: TẮT';
+      document.getElementById('tlsVal').style.color = data.mqttTlsActive ? '#16a34a' : '#dc2626';
+
+      updateMQTTBadge(data.mqttConnected);
+      renderDevice(data.device);
+      cmdRows = data.recentCommands || [];
+      readingRows = data.recentReadings || [];
+      renderCommands();
+      renderReadings();
+    }
+
+    socket.on('connect_error', (err) => {
+      if (err && err.message === 'UNAUTHORIZED') window.location.href = '/login';
+    });
+    socket.on('auth_revoked', (data) => {
+      alert((data && data.message) || 'Phiên đăng nhập đã hết hiệu lực.');
+      window.location.href = '/login';
+    });
+    socket.on('mqtt_status', updateMQTTBadge);
+    socket.on('device_update', (dev) => {
+      if (dev.device_id === currentDeviceId) renderDevice(dev);
+    });
+    socket.on('sensor_update', (reading) => {
+      if (reading.device_id !== currentDeviceId) return;
+      readingRows.unshift(reading);
+      if (readingRows.length > 10) readingRows.pop();
+      renderReadings();
+    });
+    socket.on('command_update', (cmd) => {
+      if (cmd.device_id !== currentDeviceId) return;
+      const idx = cmdRows.findIndex((c) => c.id === cmd.id);
+      if (idx >= 0) cmdRows[idx] = cmd;
+      else cmdRows.unshift(cmd);
+      if (cmdRows.length > 15) cmdRows.length = 15;
+      renderCommands();
+
+      // Chỉ lệnh web mới nhất của từng loại được cập nhật dòng thông báo.
+      const latest = cmdRows.find(c => c.type === cmd.type && !['physical_btn', 'pir_auto'].includes(c.requested_by));
+      if (latest?.id !== cmd.id) return;
+      const statusEl = document.getElementById(cmd.type === 'door' ? 'doorCmdStatus' : 'ledCmdStatus');
+      if (cmd.status === 'acked') {
+        statusEl.textContent = 'Arduino đã xác nhận lệnh.';
+        statusEl.style.color = '#16a34a';
+      } else if (cmd.status === 'failed') {
+        statusEl.textContent = 'Trạng thái Arduino trả về khác yêu cầu. Kiểm tra cấu hình thiết bị.';
+        statusEl.style.color = '#dc2626';
+      } else if (cmd.status === 'timeout') {
+        statusEl.textContent = cmd.late_acked_at ? 'Đã quá 12 giây. Arduino phản hồi muộn.' : 'Quá 12 giây chưa nhận được ACK.';
+        statusEl.style.color = '#dc2626';
+      }
+    });
+
+    loadDashboard(currentDeviceId);
+  </script>
+</body>
+</html>

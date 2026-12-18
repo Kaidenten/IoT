@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo Cáo & Thống Kê - Hệ Thống IoT Cửa Tự Động</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Hệ Thống IoT Cửa Tự Động</div>
+    <div class="nav-links">
+      <a href="/">Dashboard (MHGS)</a>
+      <a href="/report" class="active">Báo cáo / Thống kê</a>
+      <a href="/config" class="admin-only hidden">Config (Cấu hình)</a>
+      <a href="/admin" class="admin-only hidden">Quản trị (Admin)</a>
+      <span id="userLabel" style="font-size: 0.85rem; opacity: 0.9; margin-left: 8px;"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Đăng xuất</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Báo Cáo, Biểu Đồ & Xuất Dữ Liệu</h1>
+      <span id="mqttBadge" class="badge badge-offline">Broker: Đang kết nối...</span>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <form class="filter-bar" id="filterForm" onsubmit="event.preventDefault(); loadReport();">
+        <div class="form-group">
+          <label>Thiết bị</label>
+          <select id="deviceSelect" class="form-control" style="min-width: 170px;"></select>
+        </div>
+        <div class="form-group">
+          <label>Khoảng thời gian</label>
+          <select id="rangeSelect" class="form-control" onchange="toggleCustomRange()">
+            <option value="15m">15 phút gần nhất</option>
+            <option value="1h">1 giờ gần nhất</option>
+            <option value="24h" selected>24 giờ gần nhất</option>
+            <option value="7d">7 ngày gần nhất</option>
+            <option value="all">Tất cả dữ liệu</option>
+            <option value="custom">Tùy chọn ngày giờ</option>
+          </select>
+        </div>
+        <div class="form-group custom-range hidden">
+          <label>Từ lúc</label>
+          <input type="datetime-local" id="fromInput" class="form-control">
+        </div>
+        <div class="form-group custom-range hidden">
+          <label>Đến lúc</label>
+          <input type="datetime-local" id="toInput" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary">Lọc dữ liệu</button>
+        <button type="button" class="btn btn-success" onclick="exportCsv()">Xuất CSV (Excel)</button>
+      </form>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-label">Nhiệt độ TB (Min / Max)</div>
+        <div class="card-value" id="statTempAvg">-- °C</div>
+        <div class="card-sub" id="statTempRange">Min: -- | Max: --</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Độ ẩm TB (Min / Max)</div>
+        <div class="card-value" id="statHumAvg">-- %</div>
+        <div class="card-sub" id="statHumRange">Min: -- | Max: --</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Lượt PIR phát hiện người</div>
+        <div class="card-value" id="statPir">0</div>
+        <div class="card-sub" id="statSamples">0 mẫu | Lỗi DHT: 0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Tỷ lệ ACK lệnh / Đổi Wi-Fi</div>
+        <div class="card-value" id="statCmdAck">--</div>
+        <div class="card-sub" id="statLatency">Độ trễ TB: -- ms</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label" style="color: #dc2626; margin-bottom: 10px;">Biểu đồ Nhiệt độ (°C)</div>
+        <div class="chart-box" id="tempChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color: #2563eb; margin-bottom: 10px;">Biểu đồ Độ ẩm (%)</div>
+        <div class="chart-box" id="humChart"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="card-label" style="margin-bottom: 10px;">Lịch sử dữ liệu cảm biến (100 bản ghi gần nhất)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Thiết bị</th>
+              <th>Nhiệt độ (°C)</th>
+              <th>Độ ẩm (%)</th>
+              <th>PIR</th>
+              <th>Cửa</th>
+              <th>Đèn</th>
+              <th>Lỗi</th>
+            </tr>
+          </thead>
+          <tbody id="readingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 10px;">Lịch sử lệnh điều khiển (led_commands)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Loại</th>
+                <th>Giá trị</th>
+                <th>Nguồn</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="commandsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label" style="margin-bottom: 10px;">Lịch sử đổi Wi-Fi (wifi_requests)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>SSID</th>
+                <th>Admin</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="wifiBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let initializedDevices = false;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    function updateMQTTBadge(connected) {
+      const el = document.getElementById('mqttBadge');
+      el.textContent = connected ? 'Broker: Đã kết nối' : 'Broker: Mất kết nối';
+      el.className = connected ? 'badge badge-online' : 'badge badge-offline';
+    }
+
+    function toggleCustomRange() {
+      const isCustom = document.getElementById('rangeSelect').value === 'custom';
+      document.querySelectorAll('.custom-range').forEach((el) => el.classList.toggle('hidden', !isCustom));
+    }
+
+    function buildQuery() {
+      const params = new URLSearchParams();
+      const devId = document.getElementById('deviceSelect').value;
+      const range = document.getElementById('rangeSelect').value;
+      if (devId) params.set('deviceId', devId);
+      params.set('range', range === 'custom' ? 'all' : range);
+      if (range === 'custom') {
+        const fromVal = document.getElementById('fromInput').value;
+        const toVal = document.getElementById('toInput').value;
+        if (fromVal) params.set('from', new Date(fromVal).toISOString());
+        if (toVal) params.set('to', new Date(toVal).toISOString());
+      }
+      return params.toString();
+    }
+
+    function exportCsv() {
+      window.location.href = '/api/report/export?' + buildQuery();
+    }
+
+    function renderLineChart(containerId, points, key, color, unit) {
+      const box = document.getElementById(containerId);
+      const valid = points.filter((p) => typeof p[key] === 'number');
+      if (valid.length === 0) {
+        box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;font-size:0.9rem;">Không có dữ liệu trong khoảng đã chọn</div>';
+        return;
+      }
+
+      const w = 520, h = 210, padL = 44, padR = 16, padT = 16, padB = 28;
+      const vals = valid.map((p) => p[key]);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) { minV -= 1; maxV += 1; }
+      const margin = (maxV - minV) * 0.1;
+      minV -= margin;
+      maxV += margin;
+
+      const xPos = (i) => valid.length === 1 ? padL + (w - padL - padR) / 2 : padL + (i / (valid.length - 1)) * (w - padL - padR);
+      const yPos = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (h - padT - padB);
+
+      const gridLines = [];
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * (h - padT - padB);
+        const val = (maxV - (g / 4) * (maxV - minV)).toFixed(1);
+        gridLines.push(
+          `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />` +
+          `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" font-size="10" fill="#64748b" text-anchor="end">${val}</text>`
+        );
+      }
+
+      const pathD = valid.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p[key]).toFixed(1)}`).join(' ');
+      const dots = valid.length <= 45
+        ? valid.map((p, i) => `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(p[key]).toFixed(1)}" r="3" fill="${color}"><title>${new Date(p.ts).toLocaleString('vi-VN')}: ${p[key]}${unit}</title></circle>`).join('')
+        : '';
+
+      const firstLbl = new Date(valid[0].ts).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      const lastLbl = new Date(valid[valid.length - 1].ts).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          ${gridLines.join('')}
+          <path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+          ${dots}
+          <text x="${padL}" y="${h - 8}" font-size="10" fill="#64748b">${firstLbl}</text>
+          <text x="${w - padR}" y="${h - 8}" font-size="10" fill="#64748b" text-anchor="end">${lastLbl}</text>
+        </svg>
+      `;
+    }
+
+    async function loadReport() {
+      const res = await fetch('/api/report?' + buildQuery());
+      if (res.status === 401) { window.location.href = '/login'; return; }
+      const data = await res.json();
+
+      document.getElementById('userLabel').textContent = `${data.user.username} (${data.user.role})`;
+      document.querySelectorAll('.admin-only').forEach((el) => {
+        el.classList.toggle('hidden', data.user.role !== 'admin');
+      });
+      updateMQTTBadge(data.mqttConnected);
+
+      if (!initializedDevices) {
+        const sel = document.getElementById('deviceSelect');
+        sel.innerHTML = '';
+        (data.devices || []).forEach((d) => {
+          const opt = document.createElement('option');
+          opt.value = d.device_id;
+          opt.textContent = d.device_id;
+          if (d.device_id === data.selectedDeviceId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        const allOpt = document.createElement('option');
+        allOpt.value = 'ALL';
+        allOpt.textContent = 'Tất cả thiết bị';
+        sel.appendChild(allOpt);
+        initializedDevices = true;
+      }
+
+      const st = data.stats;
+      document.getElementById('statTempAvg').textContent = st.tempAvg !== null ? `${st.tempAvg} °C` : '-- °C';
+      document.getElementById('statTempRange').textContent = `Min: ${st.tempMin ?? '--'} | Max: ${st.tempMax ?? '--'}`;
+      document.getElementById('statHumAvg').textContent = st.humAvg !== null ? `${st.humAvg} %` : '-- %';
+      document.getElementById('statHumRange').textContent = `Min: ${st.humMin ?? '--'} | Max: ${st.humMax ?? '--'}`;
+      document.getElementById('statPir').textContent = String(st.pirEvents);
+      document.getElementById('statSamples').textContent = `${st.readingCount} mẫu | Mẫu lỗi DHT: ${st.dhtErrReadings}`;
+      document.getElementById('statCmdAck').textContent = st.cmdTotal > 0 ? `${st.cmdAcked}/${st.cmdTotal}` : '--';
+      document.getElementById('statLatency').textContent = `Độ trễ TB: ${st.avgLatencyMs ?? '--'} ms | Wi-Fi OK: ${st.wifiSuccess}/${st.wifiTotal}`;
+
+      renderLineChart('tempChart', data.chartPoints || [], 'temp', '#dc2626', '°C');
+      renderLineChart('humChart', data.chartPoints || [], 'hum', '#2563eb', '%');
+
+      document.getElementById('readingsBody').innerHTML = (data.readingsTable || []).length
+        ? data.readingsTable.map((r) => `
+            <tr>
+              <td>${new Date(r.ts).toLocaleString('vi-VN')}</td>
+              <td>${esc(r.device_id)}</td>
+              <td>${typeof r.temp === 'number' ? r.temp.toFixed(1) : '--'}</td>
+              <td>${typeof r.hum === 'number' ? r.hum.toFixed(1) : '--'}</td>
+              <td>${r.pir ? 'Có' : 'Không'}</td>
+              <td>${r.door ? 'Mở' : 'Đóng'}</td>
+              <td>${r.led ? 'Bật' : 'Tắt'}</td>
+              <td>${Array.isArray(r.err) && r.err.length ? esc(r.err.join(', ')) : '-'}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="8" style="text-align:center;color:#64748b;">Chưa có dữ liệu cảm biến</td></tr>';
+
+      const cmdBadges = {
+        pending: '<span class="badge badge-purple">Chờ ACK</span>',
+        acked: '<span class="badge badge-online">Đã xác nhận</span>',
+        failed: '<span class="badge badge-offline">Sai trạng thái</span>',
+        timeout: '<span class="badge badge-offline">Quá hạn</span>'
+      };
+      document.getElementById('commandsBody').innerHTML = (data.commandsTable || []).length
+        ? data.commandsTable.map((c) => `
+            <tr>
+              <td>${new Date(c.created_at).toLocaleString('vi-VN')}</td>
+              <td>${c.type === 'door' ? 'Cửa' : 'Đèn'}</td>
+              <td>${c.type === 'door' ? (c.requested_state ? 'Mở' : 'Đóng') : (c.requested_state ? 'Bật' : 'Tắt')}</td>
+              <td>${esc(c.requested_by)}</td>
+              <td>${cmdBadges[c.status] || esc(c.status)}${c.late_acked_at ? ' · ACK muộn' : ''}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:#64748b;">Chưa có lệnh điều khiển</td></tr>';
+
+      const wifiBadges = {
+        pending: '<span class="badge badge-purple">Đang chờ</span>',
+        success: '<span class="badge badge-online">Thành công</span>',
+        failed: '<span class="badge badge-offline">Thất bại</span>',
+        timeout: '<span class="badge badge-offline">Timeout 90s</span>'
+      };
+      document.getElementById('wifiBody').innerHTML = (data.wifiTable || []).length
+        ? data.wifiTable.map((w) => `
+            <tr>
+              <td>${new Date(w.created_at).toLocaleString('vi-VN')}</td>
+              <td>${esc(w.ssid)}</td>
+              <td>${esc(w.requested_by)}</td>
+              <td>${wifiBadges[w.status] || esc(w.status)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:#64748b;">Chưa có yêu cầu đổi Wi-Fi</td></tr>';
+    }
+
+    socket.on('connect_error', (err) => {
+      if (err && err.message === 'UNAUTHORIZED') window.location.href = '/login';
+    });
+    socket.on('auth_revoked', (data) => {
+      alert((data && data.message) || 'Phiên đăng nhập đã hết hiệu lực.');
+      window.location.href = '/login';
+    });
+    socket.on('mqtt_status', updateMQTTBadge);
+
+    loadReport();
+  </script>
+</body>
+</html>

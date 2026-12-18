@@ -1,0 +1,20 @@
+# Cấu hình và dữ liệu riêng của từng máy
+.env
+.env.*
+!.env.example
+mqtt_secrets.h
+database.json
+database.json.*
+*.key
+*.pem
+*.p12
+
+# Thư viện, bản biên dịch và nhật ký
+node_modules/
+build/
+*.bin
+*.elf
+*.hex
+*.log
+.DS_Store
+Thumbs.db

@@ -32,12 +32,12 @@ const ACTORS=[
   ['Người lắp đặt','Cấp Wi-Fi tại chỗ cho ESP32.','WiFiManager, nút BOOT']
 ];
 const CONVENTIONS=[
-  ['Mã nguồn trong Documents/Arduino',['Tệp','Nội dung'],[
-    ['BTL/BTL_Arduino/BTL_Arduino.ino','Điều khiển tại chỗ, hàng đợi nhận lệnh và phản hồi I²C.'],
-    ['BTL/BTL_Esp32/BTL_Esp32.ino','Cầu nối I²C và MQTT, quản lý Wi-Fi, NVS, đồng bộ giờ và OTA. Firmware đã cấu hình EMQX qua TLS trên cổng 8883 và kiểm tra chứng chỉ bằng DigiCert Global Root G2.'],
+  ['Mã nguồn trong kho Git',['Tệp','Nội dung'],[
+    ['Code/BTL_Arduino/BTL_Arduino.ino','Điều khiển tại chỗ, hàng đợi nhận lệnh và phản hồi I²C.'],
+    ['Code/BTL_Esp32/BTL_Esp32.ino','Cầu nối I²C và MQTT, quản lý Wi-Fi, NVS, đồng bộ giờ và OTA. ESP32 dùng TLS cổng 8883 và DigiCert Global Root G2. Thông tin đăng nhập nằm trong mqtt_secrets.h trên máy người dùng.'],
     ['frontend_iot/server.js','Express, xác thực, Socket.IO, máy khách MQTT và lưu tệp JSON.'],
     ['frontend_iot/public/','login.html, dashboard.html, config.html, admin.html và report.html.'],
-    ['frontend_iot/database.json','Bản lưu của thiết bị '+DEVICE+' gồm '+SAMPLE.readings.length+' mẫu và '+SAMPLE.commands.length+' bản ghi lệnh. Trang mô phỏng chỉ lấy các trường cần minh họa.']
+    ['frontend_iot/database.example.json','Bản trích từ database.json của thiết bị '+DEVICE+' gồm '+SAMPLE.readings.length+' mẫu và '+SAMPLE.commands.length+' bản ghi lệnh. Trang mô phỏng chỉ lấy các trường cần minh họa.']
   ]],
   ['Chân tín hiệu',['Phần cứng','Chân','Cách xử lý'],[
     ['DHT11','D5','S1 từ 2.000 đến 60.000 ms, mặc định 5.000 ms. BOTH, TEMP hoặc HUM.'],

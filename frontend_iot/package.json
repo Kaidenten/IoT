@@ -1,0 +1,14 @@
+{
+  "name": "iot-cua-tu-dong",
+  "version": "1.0.0",
+  "description": "Web IoT Cua Tu Dong & Den - Node.js, Socket.IO, MQTT TLS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mqtt": "^5.10.3",
+    "socket.io": "^4.8.1"
+  }
+}
